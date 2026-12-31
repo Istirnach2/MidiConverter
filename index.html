@@ -3,37 +3,39 @@
 <head>
 <meta charset="utf-8">
 <!-- De pagina kan zelf niets versturen (geen connect-src): muziek blijft op het apparaat. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
-<meta name="theme-color" content="#1d4f7c">
+<meta name="theme-color" content="#3446c4">
+<meta name="versie" content="1.3">
 <style>
+:root{--hoofd:#3b4fd9;--diep:#2a379f;--zacht:#eaedff;--inkt:#1a1c2b;--grijs:#565b70;--rand:#dcdfec;--vlak:#f3f4fa}
 *{box-sizing:border-box}
 html,body{overscroll-behavior:none}
 body{margin:0;font:18px/1.4 "Segoe UI",Arial,sans-serif;color:#1c1c1c;background:#e4e5e7;display:flex;height:100vh;height:100dvh}
 aside{width:340px;flex:none;background:#fff;border-right:1px solid #c8cacd;padding:16px;overflow:auto}
 main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 #vlak{flex:1;overflow:auto;padding:20px;position:relative}
-button.licht{background:#fff;color:#1d4f7c;margin-top:8px}
+button.licht{background:#fff;color:var(--hoofd);margin-top:8px}
 button.licht:disabled{background:#fff;color:#8b8f94}
 .vel{position:relative;width:210mm;max-width:100%;margin:0 auto 20px;background:#fff;box-shadow:0 1px 5px #0005}
 #strook .vel{width:auto;max-width:100%}
 #strook svg{display:block;width:100%;height:auto}
 body:not(.door) #strook,body.door #bladen{display:none}
-#loper{position:absolute;height:3.2mm;background:#2f8fd84d;border-top:2px solid #1267a8;pointer-events:none;will-change:top}
+#loper{position:absolute;height:3.2mm;background:#4a5fe840;border-top:2px solid var(--hoofd);pointer-events:none;will-change:top}
 #loper{z-index:2}
 /* Al gespeeld deel van het blad: hier staat het volgende blad klaar */
 #vooruit_{position:absolute;overflow:hidden;background:#e6f0f9;pointer-events:none}
-#vooruit_::after{content:'';position:absolute;inset:0;border:solid #1267a8;border-width:0 2px 2px 0}
+#vooruit_::after{content:'';position:absolute;inset:0;border:solid var(--hoofd);border-width:0 2px 2px 0}
 #vooruit_ svg{position:absolute;display:block;mix-blend-mode:multiply}
-#vooruit_ b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:15px;color:#0d4f82}
-#tel{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:700;color:#1267a8;background:#ffffffe6;border-radius:12px;padding:0 36px;pointer-events:none}
+#vooruit_ b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:15px;color:var(--diep)}
+#tel{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:700;color:var(--hoofd);background:#ffffffe6;border-radius:12px;padding:0 36px;pointer-events:none}
 h1{font-size:24px;margin:0 0 12px}
 h2{font-size:18px;margin:18px 0 6px;border-top:1px solid #ddd;padding-top:12px}
 label{display:block;margin:8px 0 2px}
 input[type=text],input[type=number],select{width:100%;padding:8px;min-height:44px;font:inherit;border:1px solid #8b8f94;border-radius:3px;background:#fff;color:inherit}
-button,.knop{font:inherit;font-weight:600;min-height:50px;padding:10px 14px;border:2px solid #1d4f7c;border-radius:6px;background:#1d4f7c;color:#fff;width:100%;cursor:pointer}
+button,.knop{font:inherit;font-weight:600;min-height:50px;padding:10px 14px;border:2px solid var(--hoofd);border-radius:6px;background:var(--hoofd);color:#fff;width:100%;cursor:pointer}
 button:disabled{background:#b9bdc2;border-color:#b9bdc2;cursor:default}
 #drop{text-align:center;border-radius:6px}
 #drop.over{outline:4px dashed #f0a020;outline-offset:3px}
@@ -44,7 +46,7 @@ button:disabled{background:#b9bdc2;border-color:#b9bdc2;cursor:default}
 .stap>b{display:block;margin-bottom:6px}
 .stap p{margin:6px 0 0;overflow-wrap:anywhere}
 #bewaard{color:#1c6b2c}
-summary{cursor:pointer;padding:12px 0;font-weight:600;color:#1d4f7c}
+summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--hoofd)}
 .vink{display:flex;gap:10px;align-items:center;margin:12px 0}
 input[type=checkbox]{width:22px;height:22px;flex:none}
 #leeg{max-width:620px;margin:40px auto;background:#fff;padding:24px 32px;border-radius:8px;font-size:20px}
@@ -81,11 +83,11 @@ body.lijst:not(.vol) #lijst{display:block;flex:1;overflow:auto;padding:20px}
 #installeer[hidden]{display:none}
 #zoek{width:100%;padding:12px;min-height:52px;font:inherit;border:1px solid #8b8f94;border-radius:6px;margin-bottom:12px}
 #filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-#filters button{width:auto;min-height:48px;border-radius:24px;padding:6px 18px;background:#fff;color:#1d4f7c}
-#filters button[aria-pressed=true]{background:#1d4f7c;color:#fff}
+#filters button{width:auto;min-height:48px;border-radius:24px;padding:6px 18px;background:#fff;color:var(--hoofd)}
+#filters button[aria-pressed=true]{background:var(--hoofd);color:#fff}
 #stukken{list-style:none;margin:0;padding:0}
 #stukken li{display:flex;align-items:stretch;gap:4px;background:#fff;border-radius:8px;margin-bottom:10px;box-shadow:0 1px 3px #0003}
-#stukken button{background:none;border:0;color:#1d4f7c;width:auto;min-height:68px;min-width:60px}
+#stukken button{background:none;border:0;color:var(--hoofd);width:auto;min-height:68px;min-width:60px}
 #stukken .open{flex:1;min-width:0;text-align:left;color:#1c1c1c;font-size:21px;overflow-wrap:anywhere;padding:10px 16px}
 #stukken .open small{display:block;font-size:15px;font-weight:400;color:#555}
 #stukken .ster{font-size:30px;padding:0}
@@ -97,7 +99,7 @@ body.lijst:not(.vol) #lijst{display:block;flex:1;overflow:auto;padding:20px}
 #open[hidden]{display:none}
 #kopie{margin-top:28px;border-top:1px solid #b9bdc2;padding-top:6px}
 #kopie .rij{display:flex;flex-wrap:wrap;gap:12px}
-#kopie button,#kopie .knop{width:auto;margin:0;background:#fff;color:#1d4f7c;text-align:center}
+#kopie button,#kopie .knop{width:auto;margin:0;background:#fff;color:var(--hoofd);text-align:center}
 #kopie input{position:absolute;opacity:0;width:1px;height:1px}
 #kopie input:focus-visible+.knop{outline:3px solid #f0a020;outline-offset:2px}
 #hulp{background:#fff;border-radius:8px;padding:20px 26px;font-size:20px}
@@ -128,7 +130,7 @@ body.vol #boven{display:flex;position:absolute;right:16px;top:16px;gap:10px}
 .rond{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;min-height:76px;padding:6px 4px;border:0;border-radius:16px;background:#3b4149;color:#fff;font-size:15px;transition:opacity .4s}
 .rond svg{width:32px;height:32px;fill:currentColor}
 #boven .rond{background:#1b1e22d9}
-#start2{width:132px;min-height:96px;background:#1267a8;font-size:19px}
+#start2{width:132px;min-height:96px;background:var(--hoofd);font-size:19px}
 #start2 svg{width:46px;height:46px}
 #start2 .ip,body.speelt #start2 .ia{display:none}
 body.speelt #start2 .ip{display:block}
@@ -141,7 +143,7 @@ body.vol.rust:not(.paneel):not(.zelf) #start2:not(:focus-visible){opacity:.38;po
 body.vol.zelf #loper{visibility:hidden}
 body.vol.zelf #knoppen{position:static;transform:none;border-radius:0;justify-content:center;background:#1b1e22;flex:none}
 body.zelf .mee,body:not(.zelf) .blz{display:none}
-#volgende{width:170px;min-height:88px;background:#1267a8;font-size:19px}
+#volgende{width:170px;min-height:88px;background:var(--hoofd);font-size:19px}
 #vorige{width:130px;min-height:88px;font-size:17px}
 .rond:disabled{opacity:.35}
 #plaats{color:#fff;font-weight:600;min-width:140px;text-align:center}
@@ -161,6 +163,97 @@ body.vol.paneel #knoppen{bottom:calc(46% + 12px)}
 body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
 .rond{width:68px;font-size:13px}#start2{width:104px}body.vol #knoppen{gap:5px;padding:8px}#snelTekst{min-width:44px}#volgende{width:110px}#vorige{width:88px}#plaats{min-width:80px}
 }
+/* ---------- Vormgeving (alleen scherm; PDF en afdruk blijven gelijk) ---------- */
+@media screen{
+body{font-family:"Segoe UI Variable Text",Roboto,"Segoe UI",system-ui,Arial,sans-serif;color:var(--inkt);background:var(--vlak)}
+h1,h2,summary,#paneelkop b{letter-spacing:-.01em}
+button,.knop{border-radius:14px;border-width:0;box-shadow:0 1px 2px #1a1c2b1f;transition:background .15s,transform .08s}
+button:active:not(:disabled),.knop:active{transform:scale(.97)}
+button.licht,#kopie button,#kopie .knop{background:var(--zacht);color:var(--diep);box-shadow:none}
+button:disabled,button.licht:disabled{background:#e6e8f0;color:#7d8296;box-shadow:none}
+button.rood{background:#ffecec;color:#a40000;box-shadow:none}
+input[type=text],input[type=number],select,#zoek{border:1.500px solid var(--rand);border-radius:12px;background:#fff;min-height:50px;padding:10px 14px}
+input:focus-visible,select:focus-visible{outline:3px solid #aab4ff;outline-offset:0;border-color:var(--hoofd)}
+/* Schakelaars */
+input[type=checkbox]{appearance:none;width:50px;height:30px;border-radius:15px;background:#a9aec0;position:relative;margin:0;cursor:pointer;transition:background .15s}
+input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--hoofd)}
+input[type=checkbox]:checked::after{transform:translateX(20px)}
+input[type=checkbox]:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+input[type=range]{accent-color:var(--hoofd)}
+/* Mijn muziek: de kop toont de lijnen van Klavarskribo, in groepen van twee en drie */
+.kopregel{position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:30px 28px;margin-bottom:20px;gap:14px;background:linear-gradient(120deg,#2a379f,#4a5fe8 62%,#7a5be0)}
+.kopregel::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 10px,#fff 10px 11px,#0000 11px 26px,#fff 26px 27px,#0000 27px 56px,#fff 56px 59px,#0000 59px 72px,#fff 72px 75px,#0000 75px 88px,#fff 88px 91px,#0000 91px) 0 0/108px 100%;opacity:.2;-webkit-mask:linear-gradient(90deg,#0000 32%,#000 75%);mask:linear-gradient(90deg,#0000 32%,#000 75%)}
+.kopregel>*{position:relative}
+.kt{flex:1;min-width:220px}
+.kopregel h1{font-size:36px;line-height:1.150;min-width:0}
+#aantal{margin:4px 0 0;font-size:18px;opacity:.92}
+.kopregel .knop{background:#fff;color:var(--diep);min-height:60px;padding:16px 24px;font-size:19px;border-radius:18px}
+.kopregel #installeer{background:#ffffff2b;color:#fff;min-height:60px;border-radius:18px}
+#zoek{border-radius:18px;min-height:58px;padding-left:54px;font-size:19px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23565b70' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") no-repeat 18px center/24px}
+#filters button{border:0;box-shadow:none;background:#e3e6f3;color:var(--inkt)}
+#filters button[aria-pressed=true]{background:var(--inkt);color:#fff}
+#stukken li{border-radius:20px;margin-bottom:12px;padding:6px 10px 6px 6px;box-shadow:0 1px 2px #1a1c2b14,0 6px 18px #1a1c2b0d}
+#stukken button{box-shadow:none;border-radius:16px}
+#stukken .open{position:relative;padding:14px 12px 14px 88px;min-height:76px;font-weight:650;color:var(--inkt)}
+#stukken .open::before{content:'';position:absolute;left:8px;top:50%;width:62px;height:62px;margin-top:-31px;border-radius:17px;background:linear-gradient(140deg,hsl(var(--h) 62% 52%),hsl(calc(var(--h) + 35) 62% 38%))}
+#stukken .open::after{content:'';position:absolute;left:31px;top:50%;width:20px;height:24px;margin-top:-12px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+#stukken .open small{font-size:16px;color:var(--grijs);margin-top:2px}
+#stukken .ster{font-size:34px;color:#7d8296}
+#stukken .ster[aria-pressed=true]{color:#c97a00}
+#stukken .pdf,#stukken .meer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--grijs);padding:4px 8px;min-width:68px}
+#stukken svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}
+#hulp,#kopie{background:#fff;border:0;border-radius:20px;padding:22px 26px;box-shadow:0 1px 2px #1a1c2b14,0 6px 18px #1a1c2b0d}
+#kopie .info{margin:0 0 12px}
+#kopie .knop{display:flex;align-items:center}
+#update{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff3d6;border-radius:20px;padding:14px 16px 14px 22px;margin-bottom:18px}
+#update[hidden]{display:none}
+#update p{flex:1;min-width:220px;margin:0;font-weight:600}
+#update button{width:auto;padding:10px 26px}
+#versie{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:var(--grijs);font-size:16px;margin:18px 6px 8px}
+#versie button{width:auto;background:none;box-shadow:none;color:var(--diep);text-decoration:underline;text-underline-offset:3px;padding:8px}
+/* Instellingen en PDF */
+aside{border-right:0;box-shadow:0 0 24px #1a1c2b14;padding:20px;z-index:1}
+#start{border-radius:20px;background:linear-gradient(120deg,var(--diep),#4a5fe8)}
+#start:disabled{background:#e6e8f0}
+#naam{font-size:20px;font-weight:650}
+details{border:0;border-radius:18px;background:var(--vlak);margin-bottom:10px;padding:0 16px}
+details[open]{padding-bottom:16px}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:58px;color:var(--inkt)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:10px;height:10px;border:solid var(--grijs);border-width:0 2.500px 2.500px 0;transform:rotate(45deg);margin:0 6px 6px 0;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-6px}
+.spoor{border:0;border-radius:16px;background:#fff;padding:14px}
+.spoor.uit{background:#e9ebf3}
+.spoor .rij{flex-wrap:wrap;gap:4px 24px}
+.vel{border-radius:6px;box-shadow:0 2px 6px #1a1c2b1a,0 12px 34px #1a1c2b1a}
+#paneelkop button{min-height:52px;padding:10px 26px}
+/* Spelen */
+body.vol{background:#14151f}
+body.vol .vel{border-radius:0}
+.rond{border-radius:22px;background:#ffffff14}
+body.vol #knoppen{background:#14151fe0;border-radius:32px;padding:12px 16px}
+body.vol.zelf #knoppen{background:#14151f}
+#boven .rond{background:#14151fd9}
+#start2,#volgende{background:linear-gradient(140deg,#5a6ef5,#3b4fd9);border-radius:28px}
+.rond:disabled{background:#ffffff14;color:#fff}
+#loper{border-top-width:3px;border-radius:2px}
+#tel{border-radius:36px;box-shadow:0 10px 40px #0003}
+body.vol:not(.paneel):not(.speelt):not(.zelf) #vanaf:not([hidden]){border:0;border-radius:24px;background:#fff;color:var(--diep);box-shadow:0 6px 26px #0007}
+/* Vensters */
+dialog{border-radius:28px;padding:28px;box-shadow:0 20px 70px #0006}
+dialog::backdrop{background:#14151fb3}
+dialog h2{font-size:27px;margin-bottom:12px}
+.keus{text-align:left;padding:18px 22px;border-radius:22px}
+.keus small{opacity:.95;margin-top:2px}
+.keus+.keus{background:var(--zacht);color:var(--diep)}
+}
+@media screen and (max-width:900px){body.vol.paneel aside{border-radius:28px 28px 0 0}}
+@media screen and (max-width:640px){
+#lijst{padding:12px!important}.kopregel{padding:22px 18px;border-radius:22px}.kopregel h1{font-size:30px}
+#stukken li{flex-wrap:wrap}#stukken .open{flex-basis:100%}#stukken .ster{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4 portrait;margin:0}
 @media print{
  aside,#leeg,#vooruit_,#knoppen,#boven,#strook,#loper,#tel{display:none!important}
@@ -174,8 +267,9 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
 </head>
 <body class="lijst">
 <section id="lijst" aria-label="Mijn muziek"><div>
- <div class="kopregel"><h1>Mijn muziek</h1><button id="installeer" class="licht" hidden>App installeren</button>
+ <div class="kopregel"><div class="kt"><h1>Mijn muziek</h1><p id="aantal"></p></div><button id="installeer" class="licht" hidden>App installeren</button>
   <div id="drop"><label for="bestand" class="knop">+ Muziek toevoegen</label><input type="file" id="bestand" multiple accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/mid"></div></div>
+ <div id="update" role="status" hidden><p></p><button id="vernieuw">Vernieuwen</button></div>
  <p id="opslagfout" role="alert"></p>
  <p id="melding" role="status"></p>
  <button id="open" hidden>Open muziekstuk</button>
@@ -185,7 +279,8 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
  <div id="hulp" hidden><ol><li>Tik op <b>+ Muziek toevoegen</b> en kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.</li>
   <li>De stukken blijven hier staan. U hoeft ze maar één keer toe te voegen.</li><li>Tik op een stuk om te spelen.</li></ol></div>
  <div id="kopie"><p class="info" id="kopieInfo"></p>
-  <div class="rij"><button id="kopieMaak">Reservekopie maken</button><div><input type="file" id="kopieLees" accept=".json,application/json"><label for="kopieLees" class="knop" style="display:block">Reservekopie terugzetten</label></div></div></div>
+  <div class="rij"><button id="kopieMaak">Reservekopie maken</button><div><input type="file" id="kopieLees" accept=".json,application/json"><label for="kopieLees" class="knop">Reservekopie terugzetten</label></div></div></div>
+ <div id="versie"><span class="vnr"></span><button id="controleer">Controleer op nieuwe versie</button><span id="vmeld" role="status"></span></div>
 </div></section>
 <dialog id="bewerk" aria-labelledby="bwk"><form method="dialog"><h2 id="bwk">Stuk aanpassen</h2>
  <label for="bNaam">Naam</label><input type="text" id="bNaam" autocomplete="off">
@@ -240,6 +335,7 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
    <select id="stop"><option value="0.25">Een zestiende<option value="0.5" selected>Een achtste<option value="1">Een kwart<option value="999">Geen stoptekens</select>
    <label for="opmaat">Opmaat (aantal tellen, 0 = geen)</label><input type="number" id="opmaat" min="0" max="15" step="0.5" value="0">
   </details>
+  <p class="info vnr"></p>
  </div>
 </aside>
 <main>
@@ -904,6 +1000,11 @@ async function voegToe(files){
   if(nieuw.length&&navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   return laatste;
 }
+// Vaste kleur per stuk, zodat het ook aan de kleur te herkennen is.
+const TINT=[232,262,200,172,330,18,145,290,38,350];
+const kleur=n=>{let h=7;for(const c of n)h=(h*33+c.codePointAt(0))%100003;return TINT[h%TINT.length]};
+const IC={pdf:'M6 2h8l5 5v15H6zM13 3.500V8h4.500M9 13h7M9 17h7',wijzig:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const onder=x=>{const p=x.inst&&x.inst.plaats, d=[x.map,p&&p.nr>0?'Verder bij maat '+p.nr:''].filter(Boolean).join(' \u00b7 ');return d?`<small>${esc(d)}</small>`:''};
 function toonLijst(){
   const mappen=[...new Set(stukken.map(x=>x.map).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));
@@ -911,12 +1012,12 @@ function toonLijst(){
   const keuzes=[['alles','Alles'],['laatst','Laatst gespeeld'],['ster','★ Favorieten'],...mappen.map(m=>['map:'+m,m])];
   $('filters').innerHTML=stukken.length?keuzes.map(([k,t])=>`<button data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(t)}</button>`).join(''):'';
   $('mappen').innerHTML=mappen.map(m=>`<option value="${esc(m)}">`).join('');
-  $('zoek').hidden=!stukken.length; $('hulp').hidden=stukken.length>0;
+  $('zoek').hidden=!stukken.length; $('aantal').textContent=stukken.length?stukken.length+(stukken.length===1?' stuk':' stukken'):'Klavarskribo op uw tablet'; $('hulp').hidden=stukken.length>0;
   const z=$('zoek').hidden?'':$('zoek').value.trim().toLowerCase();
   const rij=stukken.filter(x=>(filter==='ster'?x.ster:filter==='laatst'?x.gespeeld:filter.startsWith('map:')?x.map===filter.slice(4):true)&&(!z||(x.naam+' '+x.map).toLowerCase().includes(z)))
     .sort((a,b)=>filter==='laatst'?b.gespeeld-a.gespeeld:a.naam.localeCompare(b.naam,'nl',{numeric:true}));
-  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="open">${esc(x.naam)}${onder(x)}</button>
-    <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="pdf" aria-label="PDF en instellingen: ${esc(x.naam)}">PDF</button><button class="meer" aria-label="Naam of mapje aanpassen: ${esc(x.naam)}">Wijzig</button></li>`).join('')
+  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}" style="--h:${kleur(x.naam)}"><button class="open">${esc(x.naam)}${onder(x)}</button>
+    <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="pdf" aria-label="PDF en instellingen: ${esc(x.naam)}">${ic('pdf')}<span>PDF</span></button><button class="meer" aria-label="Naam of mapje aanpassen: ${esc(x.naam)}">${ic('wijzig')}<span>Wijzig</span></button></li>`).join('')
     ||(stukken.length?`<li><p style="padding:0 16px">${z?'Niets gevonden.':filter==='ster'?'Nog geen favorieten. Tik op de ster naast een stuk.':'Nog niets gespeeld.'}</p></li>`:'');
 }
 async function openStuk(id,theater){
@@ -1009,6 +1110,25 @@ $('kopieLees').addEventListener('change',e=>{const f=e.target.files[0];if(f)zetK
 $('kopieLees').addEventListener('click',e=>{e.target.value=''});
 
 /* ---------- Installeren, offline werken en bestanden ontvangen ---------- */
+const VERSIE=document.querySelector('meta[name=versie]').content;
+const nieuwer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
+// Vraagt sw.js welke versie online staat. Er gaat geen informatie over de muziek mee.
+let gekeken=0, antwoordKlok=0;
+async function kijkVersie(metMelding){
+  if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http')) return;
+  gekeken=Date.now(); if(metMelding) $('vmeld').textContent='Even kijken…';
+  clearTimeout(antwoordKlok); antwoordKlok=setTimeout(()=>{if(metMelding)$('vmeld').textContent='Controleren lukte niet. Is er internet?'},9000);
+  const reg=await navigator.serviceWorker.ready; reg.active.postMessage('controleer');
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{
+  if(!e.data||!('versie' in e.data)) return; clearTimeout(antwoordKlok); const v=e.data.versie, vroeg=$('vmeld').textContent;
+  if(v&&nieuwer(v,VERSIE)){$('update').hidden=false;$('update').firstElementChild.textContent=`Er is een nieuwe versie (${v}). Uw muziek blijft bewaard.`;$('vmeld').textContent=''}
+  else if(vroeg) $('vmeld').textContent=v?'U heeft de nieuwste versie.':'Controleren lukte niet. Is er internet?';
+});
+$('controleer').addEventListener('click',()=>kijkVersie(true));
+$('vernieuw').addEventListener('click',async()=>{await bewaarInst();location.reload()});
+// Ook als de app open bleef staan en opnieuw naar voren komt.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-gekeken>6e5)kijkVersie()});
 let vraag=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();vraag=e;$('installeer').hidden=false});
 addEventListener('appinstalled',()=>{$('installeer').hidden=true});
@@ -1024,8 +1144,9 @@ async function ontvangen(){
 async function begin(){
   for(const id of VELDEN) STANDAARD[id]=$(id).value;
   const v=lees('volume'); if(v!==null) $('volume').value=v; const w=lees('wijze'); if(w==='zelf'||w==='mee') wijze=w;
+  for(const x of document.querySelectorAll('.vnr')) x.textContent='Versie '+VERSIE;
   history.replaceState(null,''); await openKast(); try{stukken=await alles()}catch{$('opslagfout').textContent='Uw muzieklijst kon niet worden gelezen. Sluit de app en open hem opnieuw. Wis geen gegevens.'} toonLijst(); toonKopie();
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(()=>kijkVersie()).catch(()=>{});
   await ontvangen().catch(()=>meld('Het gedeelde bestand kon niet worden geopend.'));
   if('launchQueue' in window) launchQueue.setConsumer(async p=>{if(p.files&&p.files.length){const id=await voegToe(await Promise.all(p.files.map(h=>h.getFile())));if(p.files.length===1&&id)openStuk(id,true)}});
 }
