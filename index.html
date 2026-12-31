@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#1d4f7c">
 <style>
 *{box-sizing:border-box}
+html,body{overscroll-behavior:none}
 body{margin:0;font:18px/1.4 "Segoe UI",Arial,sans-serif;color:#1c1c1c;background:#e4e5e7;display:flex;height:100vh;height:100dvh}
 aside{width:340px;flex:none;background:#fff;border-right:1px solid #c8cacd;padding:16px;overflow:auto}
 main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
@@ -21,6 +22,12 @@ button.licht:disabled{background:#fff;color:#8b8f94}
 #strook svg{display:block;width:100%;height:auto}
 body:not(.door) #strook,body.door #bladen{display:none}
 #loper{position:absolute;height:3.2mm;background:#2f8fd84d;border-top:2px solid #1267a8;pointer-events:none;will-change:top}
+#loper{z-index:2}
+/* Al gespeeld deel van het blad: hier staat het volgende blad klaar */
+#vooruit_{position:absolute;overflow:hidden;background:#e6f0f9;pointer-events:none}
+#vooruit_::after{content:'';position:absolute;inset:0;border:solid #1267a8;border-width:0 2px 2px 0}
+#vooruit_ svg{position:absolute;display:block;mix-blend-mode:multiply}
+#vooruit_ b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:15px;color:#0d4f82}
 #tel{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:700;color:#1267a8;background:#ffffffe6;border-radius:12px;padding:0 36px;pointer-events:none}
 h1{font-size:24px;margin:0 0 12px}
 h2{font-size:18px;margin:18px 0 6px;border-top:1px solid #ddd;padding-top:12px}
@@ -60,7 +67,7 @@ details h2{border:0}
 .spoor .vink{margin:8px 0}
 .spoor.uit{background:#f1f2f3;color:#555}
 input[type=range]{width:100%;height:34px}
-#knoppen,#boven,#paneelkop{display:none}
+#knoppen,#boven,#paneelkop,#vanaf{display:none}
 /* Mijn muziek */
 #lijst{display:none}
 @media screen{
@@ -84,13 +91,23 @@ body.lijst:not(.vol) #lijst{display:block;flex:1;overflow:auto;padding:20px}
 #stukken .ster{font-size:30px;padding:0}
 #stukken .ster[aria-pressed=true]{color:#b06a00}
 #melding{font-weight:600;margin:0 0 12px;overflow-wrap:anywhere}
-#melding:empty{display:none}
+#melding:empty,#opslagfout:empty{display:none}
+#opslagfout{color:#a40000;font-weight:600;margin:0 0 12px}
+#open{width:auto;min-width:240px;margin-bottom:16px}
+#open[hidden]{display:none}
+#kopie{margin-top:28px;border-top:1px solid #b9bdc2;padding-top:6px}
+#kopie .rij{display:flex;flex-wrap:wrap;gap:12px}
+#kopie button,#kopie .knop{width:auto;margin:0;background:#fff;color:#1d4f7c;text-align:center}
+#kopie input{position:absolute;opacity:0;width:1px;height:1px}
+#kopie input:focus-visible+.knop{outline:3px solid #f0a020;outline-offset:2px}
 #hulp{background:#fff;border-radius:8px;padding:20px 26px;font-size:20px}
 #hulp li{margin:12px 0}
 dialog{border:0;border-radius:12px;padding:24px;width:min(460px,92vw);font:inherit;color:inherit}
 dialog::backdrop{background:#000a}
 dialog h2{border:0;margin:0 0 8px;padding:0;font-size:24px}
 dialog button{margin-top:12px}
+button.keus{font-size:24px;min-height:96px}
+.keus small{display:block;font-size:17px;font-weight:400}
 button.rood{background:#fff;color:#a40000;border-color:#a40000}
 @media screen{
 /* Theatermodus: alleen de muziek, met een rustige laag knoppen */
@@ -98,9 +115,14 @@ body.vol{background:#25282c}
 body.vol .alleen-start{display:none}
 body.vol aside{display:none}
 body.vol #vlak{padding:0;scrollbar-width:none}
+/* Vegen verschuift de muziek niet: tijdens het spelen en bij hele bladen staat het beeld vast */
+body.vol.speelt #vlak,body.vol.staand:not(.door) #vlak,body.vol.zelf:not(.door) #vlak{overflow:hidden;touch-action:none}
 body.vol .vel{box-shadow:none}
+/* Meespelen: de balk staat stil op een kwart van het scherm en de muziek schuift eronderdoor */
+body.vol.door:not(.zelf) #strook{padding:25vh 0 75vh}
+body.vol.door:not(.zelf) #strook .vel{margin-bottom:0}
 body.vol:not(.door) .vel{width:var(--blad);margin:4px auto 12px}
-body.vol.staand:not(.door) .vel{margin-bottom:100vh}
+body.vol.staand:not(.door) .vel,body.vol.zelf:not(.door) .vel{margin-bottom:100vh}
 body.vol #knoppen{display:flex;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);gap:10px;align-items:center;padding:10px 14px;border-radius:22px;background:#1b1e22d9;transition:background .4s}
 body.vol #boven{display:flex;position:absolute;right:16px;top:16px;gap:10px}
 .rond{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;min-height:76px;padding:6px 4px;border:0;border-radius:16px;background:#3b4149;color:#fff;font-size:15px;transition:opacity .4s}
@@ -112,9 +134,18 @@ body.vol #boven{display:flex;position:absolute;right:16px;top:16px;gap:10px}
 body.speelt #start2 .ip{display:block}
 #snelTekst{color:#fff;font-weight:600;min-width:58px;text-align:center;transition:opacity .4s}
 /* Na enkele seconden spelen blijft alleen een doorschijnende pauzeknop over */
-body.vol.rust:not(.paneel) #knoppen:not(:has(:focus-visible)){background:#0000;pointer-events:none}
-body.vol.rust:not(.paneel) #knoppen:not(:has(:focus-visible))>:not(#start2),body.vol.rust:not(.paneel) #boven:not(:has(:focus-visible)){opacity:0;pointer-events:none}
-body.vol.rust:not(.paneel) #start2:not(:focus-visible){opacity:.38;pointer-events:auto}
+body.vol.rust:not(.paneel):not(.zelf) #knoppen:not(:has(:focus-visible)){background:#0000;pointer-events:none}
+body.vol.rust:not(.paneel):not(.zelf) #knoppen:not(:has(:focus-visible))>:not(#start2),body.vol.rust:not(.paneel) #boven:not(:has(:focus-visible)){opacity:0;pointer-events:none}
+body.vol.rust:not(.paneel):not(.zelf) #start2:not(:focus-visible){opacity:.38;pointer-events:auto}
+/* Zelf spelen: vaste balk onder de muziek, zodat er niets bedekt wordt */
+body.vol.zelf #loper{visibility:hidden}
+body.vol.zelf #knoppen{position:static;transform:none;border-radius:0;justify-content:center;background:#1b1e22;flex:none}
+body.zelf .mee,body:not(.zelf) .blz{display:none}
+#volgende{width:170px;min-height:88px;background:#1267a8;font-size:19px}
+#vorige{width:130px;min-height:88px;font-size:17px}
+.rond:disabled{opacity:.35}
+#plaats{color:#fff;font-weight:600;min-width:140px;text-align:center}
+body.vol:not(.paneel):not(.speelt):not(.zelf) #vanaf:not([hidden]){display:block;position:absolute;left:50%;bottom:154px;transform:translateX(-50%);width:auto;min-height:64px;padding:10px 26px;font-size:21px;border:3px solid #fff;border-radius:14px;box-shadow:0 3px 14px #0008}
 /* Instellingen tijdens het spelen */
 body.vol.paneel aside{display:block;order:2;width:390px;border:0;z-index:2}
 body.vol.paneel #paneelkop{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-16px;margin:-16px -16px 8px;padding:12px 16px;background:#fff;border-bottom:1px solid #ddd;z-index:1}
@@ -128,11 +159,11 @@ body.vol.paneel #knoppen{bottom:calc(46% + 12px)}
 }
 @media screen and (max-width:640px){
 body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
-.rond{width:68px;font-size:13px}#start2{width:104px}body.vol #knoppen{gap:5px;padding:8px}#snelTekst{min-width:44px}
+.rond{width:68px;font-size:13px}#start2{width:104px}body.vol #knoppen{gap:5px;padding:8px}#snelTekst{min-width:44px}#volgende{width:110px}#vorige{width:88px}#plaats{min-width:80px}
 }
 @page{size:A4 portrait;margin:0}
 @media print{
- aside,#leeg,#knoppen,#boven,#strook,#loper,#tel{display:none!important}
+ aside,#leeg,#vooruit_,#knoppen,#boven,#strook,#loper,#tel{display:none!important}
  #bladen{display:block!important}
  body,main,#vlak{display:block;height:auto;overflow:visible;padding:0;margin:0;background:#fff}
  .vel{margin:0;width:210mm;max-width:none;box-shadow:none;break-after:page;break-inside:avoid}
@@ -145,17 +176,25 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
 <section id="lijst" aria-label="Mijn muziek"><div>
  <div class="kopregel"><h1>Mijn muziek</h1><button id="installeer" class="licht" hidden>App installeren</button>
   <div id="drop"><label for="bestand" class="knop">+ Muziek toevoegen</label><input type="file" id="bestand" multiple accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/mid"></div></div>
+ <p id="opslagfout" role="alert"></p>
  <p id="melding" role="status"></p>
+ <button id="open" hidden>Open muziekstuk</button>
  <input type="search" id="zoek" placeholder="Zoek een stuk" aria-label="Zoek een stuk" hidden>
  <div id="filters"></div>
  <ul id="stukken"></ul>
  <div id="hulp" hidden><ol><li>Tik op <b>+ Muziek toevoegen</b> en kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.</li>
   <li>De stukken blijven hier staan. U hoeft ze maar één keer toe te voegen.</li><li>Tik op een stuk om te spelen.</li></ol></div>
+ <div id="kopie"><p class="info" id="kopieInfo"></p>
+  <div class="rij"><button id="kopieMaak">Reservekopie maken</button><div><input type="file" id="kopieLees" accept=".json,application/json"><label for="kopieLees" class="knop" style="display:block">Reservekopie terugzetten</label></div></div></div>
 </div></section>
 <dialog id="bewerk" aria-labelledby="bwk"><form method="dialog"><h2 id="bwk">Stuk aanpassen</h2>
  <label for="bNaam">Naam</label><input type="text" id="bNaam" autocomplete="off">
  <label for="bMap">Mapje (mag leeg blijven)</label><input type="text" id="bMap" list="mappen" placeholder="Bijvoorbeeld Kerst" autocomplete="off"><datalist id="mappen"></datalist>
  <button value="ok">Bewaren</button><button value="weg" class="rood" id="bWeg">Uit de lijst halen</button><button value="" class="licht">Annuleren</button></form></dialog>
+<dialog id="kies" aria-labelledby="kk"><form method="dialog"><h2 id="kk">Hoe wilt u spelen?</h2>
+ <button value="zelf" class="keus">Zelf spelen<small>In uw eigen tempo. U slaat zelf de bladen om.</small></button>
+ <button value="mee" class="keus">Meespelen<small>De muziek klinkt en een balk loopt mee.</small></button>
+ <p class="info">Dit wordt onthouden. Tijdens het spelen kunt u rechtsboven wisselen.</p></form></dialog>
 <aside>
  <div id="paneelkop"><b>Instellingen</b><button id="klaar">Klaar</button></div>
  <h1 class="alleen-start">Klavarskribo</h1>
@@ -165,7 +204,7 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
  </div>
  <p id="fout" role="alert"></p>
  <div class="stap alleen-start">
-  <button id="start" disabled>Afspelen</button>
+  <button id="start" disabled>Spelen</button>
   <button id="pdf" class="licht" disabled>Opslaan als PDF</button>
   <button id="druk" class="licht" disabled>Afdrukken</button>
   <p id="bewaard" role="status"></p>
@@ -183,7 +222,8 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
    <label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="70">
    <label for="snel">Tempo</label><input type="range" id="snel" min="20" max="150" step="10" value="100">
    <label class="vink"><input type="checkbox" id="aftel" checked> Eerst één maat aftellen</label>
-   <label for="weergave">Tijdens afspelen tonen als</label><select id="weergave"><option value="auto">Automatisch (staand: A4, liggend: doorlopend)<option value="bladen">A4-bladen<option value="door">Doorlopend</select>
+   <label for="weergave">Muziek tonen als</label><select id="weergave"><option value="auto">Automatisch<option value="bladen">A4-bladen<option value="door">Doorlopende strook</select>
+   <label for="vooruit">Volgend blad alvast tonen</label><select id="vooruit"><option value="ja">Ja<option value="nee">Nee, hele bladen omslaan</select>
   </details>
   <details><summary>Bladindeling</summary>
    <label for="rijen">Rijen per blad</label><select id="rijen"><option>1<option selected>2<option>3</select>
@@ -205,16 +245,21 @@ body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
 <main>
  <div id="vlak"><p id="leeg" hidden></p><div id="bladen"></div><div id="strook"></div></div>
  <div id="tel" hidden></div>
+ <button id="vanaf" hidden></button>
  <div id="boven">
+  <button id="wijze" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 2.500 8.500 7 13V9.800h12V7.200H7zM17 11l4.500 4.500L17 20v-3.200H5v-2.600h12z"/></svg><span></span></button>
   <button id="instel" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13c.04-.33.06-.66.06-1s-.02-.67-.07-1l2.1-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.5 1a7.3 7.3 0 0 0-1.7-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.42l-.37 2.65c-.62.25-1.18.58-1.7.98l-2.5-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64L4.6 11a7.9 7.9 0 0 0 0 2l-2.12 1.65a.5.5 0 0 0-.12.64l2 3.46c.13.22.39.3.6.22l2.5-1c.52.4 1.08.73 1.7.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65a7.3 7.3 0 0 0 1.7-.98l2.5 1c.22.08.47 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Instellingen</span></button>
   <button id="sluit" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg><span>Sluiten</span></button>
  </div>
  <div id="knoppen">
   <button id="begin" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg><span>Begin</span></button>
-  <button id="trager" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.7h14v2.6H5z"/></svg><span>Langzamer</span></button>
-  <button id="start2" class="rond"><svg class="ia" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/></svg><span>Verder</span></button>
-  <button id="sneller" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5h2.6v5.7H19v2.6h-5.7V19h-2.6v-5.7H5v-2.6h5.7z"/></svg><span>Sneller</span></button>
-  <output id="snelTekst" for="snel"></output>
+  <button id="trager" class="rond mee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.7h14v2.6H5z"/></svg><span>Langzamer</span></button>
+  <button id="start2" class="rond mee"><svg class="ia" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/></svg><span>Verder</span></button>
+  <button id="sneller" class="rond mee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5h2.6v5.7H19v2.6h-5.7V19h-2.6v-5.7H5v-2.6h5.7z"/></svg><span>Sneller</span></button>
+  <output id="snelTekst" class="mee" for="snel"></output>
+  <button id="vorige" class="rond blz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8 2-2-6-6 6-6z"/></svg><span>Vorige</span></button>
+  <output id="plaats" class="blz"></output>
+  <button id="volgende" class="rond blz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.500 4 8 8-8 8-2-2 6-6-6-6z"/></svg><span>Volgende</span></button>
  </div>
 </main>
 <script>
@@ -361,9 +406,11 @@ const f=x=>x.toFixed(2);
 const lijn=(x1,y1,x2,y2,w,x='')=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#000" stroke-width="${w}" ${x}/>`;
 const tekst=(x,y,s,mm,x2='')=>`<text x="${f(x)}" y="${f(y)}" font-size="${mm}" ${x2}>${esc(s)}</text>`;
 
+// Het stuk duurt tot ook de delen die alleen klinken zijn afgelopen.
+const laatsteNoot=l=>l.reduce((m,n)=>Math.max(m,n.e),0);
 function teken(){
   if(!stuk) return;
-  const {noten,raster}=verwerk(tonen), eindNoten=Math.max(0,...noten.map(n=>n.e));
+  const {noten,raster}=verwerk(tonen), klinkt=verwerk(horen).noten, eindNoten=laatsteNoot([...noten,...klinkt]);
   if(!noten.length){$('bladen').innerHTML=$('strook').innerHTML='';plek=[];stopSpelen();$('pdf').disabled=$('start').disabled=true;$('info').textContent='Er is niets te tonen. Zet bij minstens één deel Tonen aan.';$('druk').disabled=true;return}
   const maten=maakMaten(eindNoten), laatste=maten[maten.length-1], eind=laatste.t+laatste.len;
   const tk=tekens(noten,eind), kol=+$('rijen').value;
@@ -435,7 +482,15 @@ function teken(){
   maatvoering(190); S=perKwart; TOP=8;
   const W=NR+2*STOK+RX*2+(hi-lo+2)*U+8, H=TOP+eind*S+8, lang=tekenRij(maten,2,true,-1,W,H);
   $('strook').innerHTML=`<div class="vel" style="width:${f(W*1.3)}mm"><svg viewBox="0 0 ${f(W)} ${f(H)}" font-family="Arial,sans-serif" role="img" aria-label="Doorlopende weergave">${lang}</svg></div>`;
-  loop.maten=maten; loop.eind=eind; loop.t=Math.min(loop.t,eind);
+  // Tweede helft van elk blad: de laatste rij, of bij één rij de onderste helft. Vanaf daar is de rest vrij voor het volgende blad.
+  loop.helft=[]; const bp=plek.filter(q=>!q.door);
+  for(let v=0;v<aantal-1;v++){
+    const q=bp.filter(q=>q.vel===v).pop(), rij=maten.filter(m=>m.t>=q.t0-1e-6&&m.t<q.t1-1e-6);
+    const i=kol>1?0:rij.findIndex(m=>q.top+(m.t-q.t0)*q.S>=q.top+HOOG*.45); if(i<0) continue;
+    const m=rij[i], y=q.top+(m.t-q.t0)*q.S;
+    loop.helft[v]={t:m.t,rustig:Math.min(m.t+m.len,(m.t+q.t1)/2),b:kol>1?10+(kol-1)*(B+GAP)-GAP/2:210,h:kol>1?278:y-4};
+  }
+  loop.maten=maten; loop.eind=eind; loop.eindNoten=eindNoten; loop.t=Math.min(loop.t,eind);
   $('bladen').innerHTML=html; $('pdf').disabled=$('start').disabled=false; toonTempo(); plaatsLoper(); $('leeg').hidden=true; $('druk').disabled=false; $('herstel').disabled=!wissel.size;
   document.title=titel||'Klavarskribo';
   const maatAantal=maten.length-(maten[0].op?1:0);
@@ -444,7 +499,7 @@ function teken(){
     +(klein_?' De noten zijn klein. Kies bij Bladindeling 1 rij per blad voor grotere noten.':'')
     +(stuk.onvolledig?' Let op: het bestand is beschadigd; het einde van het stuk ontbreekt.':'')
     +(stuk.sig.length?'':' Het bestand noemt geen maatsoort; er is 4/4 gebruikt.');
-  window.uitvoer={noten,tekens:tk,maten,n,klank:verwerk(horen).noten};
+  window.uitvoer={noten,tekens:tk,maten,n,klank:klinkt};
   if(document.body.classList.contains('vol')) scrol(1);
   herplan();
 }
@@ -495,13 +550,16 @@ const snelheid=()=>+$('snel').value/100;
 function toonTempo(){if(!stuk)return;const v=+$('snel').value;$('snelTekst').textContent=v+'%';$('snelTekst').title=Math.round(60/kwartDuur(loop.t)*snelheid())+' kwartnoten per minuut';$('trager').disabled=v<=20;$('sneller').disabled=v>=150}
 const isStaand=()=>innerHeight>innerWidth&&innerWidth<=1300;
 const inTheater=()=>document.body.classList.contains('vol');
-// Automatisch: staand hele A4-bladen, liggend doorlopend. Buiten het theater altijd de bladen, zoals in de PDF.
+const lees=k=>{try{return localStorage.getItem(k)}catch{return null}}, schrijf=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let wijze=null; // 'zelf' of 'mee'; de laatste keuze wordt onthouden
+const zelf=()=>inTheater()&&document.body.classList.contains('zelf');
+// Automatisch: meespelen als doorlopende strook; zelf spelen staand per blad, liggend doorlopend. Buiten het theater altijd de bladen, zoals in de PDF.
 function toonWeergave(){
   const b=document.body.classList, v=$('vlak'), w=$('weergave').value;
-  b.toggle('staand',isStaand()); b.toggle('door',inTheater()&&(w==='auto'?!isStaand():w==='door'));
+  b.toggle('staand',isStaand()); b.toggle('door',inTheater()&&(w==='auto'?!isStaand()||!zelf():w==='door'));
   if(inTheater()){
     const hoog=(v.clientHeight-8)*210/297, breed=v.clientWidth-8;
-    document.body.style.setProperty('--blad',Math.floor(isStaand()?Math.min(breed,hoog):Math.min(breed,900))+'px');
+    document.body.style.setProperty('--blad',Math.floor(isStaand()||zelf()?Math.min(breed,hoog):Math.min(breed,900))+'px');
   }
   plaatsLoper(); scrol(1);
 }
@@ -577,7 +635,10 @@ function herplan(){
   const bezig=new Set([...audio.stemmen].map(x=>x.id));
   for(const n of mag) if(n.s>=loop.t&&n.s<loop.gepland-1e-6&&!bezig.has(n.id)) speelNoot(n,nu+aftelSec());
 }
-function klankAnders(){if(stuk&&window.uitvoer){uitvoer.klank=verwerk(horen).noten;herplan()}}
+function klankAnders(){
+  if(!stuk||!plek.length) return; const k=verwerk(horen).noten;
+  if(Math.abs(laatsteNoot([...uitvoer.noten,...k])-loop.eindNoten)>1e-6) teken(); else{uitvoer.klank=k;herplan()}
+}
 async function wekAudio(){
   try{
     if(!audio.ctx){const c=new AudioContext();Object.assign(audio,{ctx:c},bouwAudio(c))}
@@ -607,6 +668,19 @@ function huidig(){
   const v=plek.filter(p=>p.door===document.body.classList.contains('door'));
   return v.find(p=>loop.t<p.t1-1e-6)||v[v.length-1];
 }
+// Zet over het al gespeelde deel van dit blad hetzelfde deel van het volgende blad, op precies dezelfde plaats.
+function toonVooruit(p){
+  const h=inTheater()&&!p.door&&$('vooruit').value==='ja'&&loop.helft[p.vel], vel=$('bladen').children[p.vel];
+  // Bij meespelen pas na één maat, zodat het niet verandert terwijl zij de laatste maat ervan nog leest.
+  const nu=h&&loop.t>=(zelf()?h.t:Math.min(h.rustig,p.t1-1e-3))-1e-6; let d=$('vooruit_');
+  if(!nu){if(d)d.remove();return} if(d&&d.parentNode===vel) return;
+  if(d) d.remove(); d=document.createElement('div'); d.id='vooruit_'; d.setAttribute('aria-hidden','true');
+  const TOPY=24, g=$('bladen').children[p.vel+1].querySelector('svg').cloneNode(true), l=document.createElement('b');
+  g.removeAttribute('class'); g.removeAttribute('role'); g.removeAttribute('aria-label'); for(const k of g.querySelectorAll('.kop')) k.removeAttribute('class');
+  l.textContent='Volgend blad'; d.append(g,l); vel.append(d);
+  Object.assign(d.style,{left:0,top:TOPY/297*100+'%',width:h.b/210*100+'%',height:(h.h-TOPY)/297*100+'%'});
+  Object.assign(g.style,{left:0,top:-TOPY/(h.h-TOPY)*100+'%',width:210/h.b*100+'%',height:297/(h.h-TOPY)*100+'%'});
+}
 function plaatsLoper(){
   const p=huidig(); if(!p) return;
   let l=$('loper'); if(!l){l=document.createElement('div');l.id='loper'}
@@ -614,20 +688,72 @@ function plaatsLoper(){
   if(l.parentNode!==vel) vel.append(l);
   l.style.left=p.x1/p.W*100+'%'; l.style.width=(p.x2-p.x1)/p.W*100+'%';
   l.style.top=(p.top+(loop.t-p.t0)*p.S)/p.H*100+'%';
+  toonVooruit(p); if(zelf()) toonPlaats();
   const tel=$('tel'); tel.hidden=!(loop.aan&&loop.voor>0);
   if(!tel.hidden){const n=Math.ceil(loop.voor/loop.tel-1e-6);tel.textContent=loop.tellen-n+1}
 }
-// Houd de balk op een derde van het venster; deel 1 = direct, kleiner = vloeiend.
+// Doorlopend: houd de balk vast op een kwart van het venster. Anders vloeiend volgen; deel 1 = direct.
 function scrol(deel){
   const l=$('loper'), v=$('vlak'); if(!l||!l.offsetParent) return;
   const y=l.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop;
   const b=document.body.classList;
-  if(inTheater()&&b.contains('staand')&&!b.contains('door')){ // omslaan per blad
+  if(inTheater()&&(b.contains('staand')||zelf())&&!b.contains('door')){ // omslaan per blad
     const top=l.parentNode.offsetTop-4; if(loop.blad!==l.parentNode||deel===1){v.scrollTop=top;loop.blad=l.parentNode} loop.y=null; return;
   }
-  const doel=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,y-v.clientHeight*.33));
+  const doel=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,y-(zelf()?14:v.clientHeight*(b.contains('door')?.25:.33))));
+  if(inTheater()&&b.contains('door')) deel=1;
   if(loop.y===null||Math.abs(loop.y-v.scrollTop)>2) loop.y=v.scrollTop;
-  loop.y+=(doel-loop.y)*deel; v.scrollTop=loop.y;
+  loop.y+=(doel-loop.y)*deel; v.scrollTop=loop.y; loop.gezet=v.scrollTop; if(zelf()) toonPlaats();
+}
+
+/* ---------- Zelf spelen: bladeren zonder balk, geluid of tempo ---------- */
+const doorlopend=()=>document.body.classList.contains('door');
+// Plaats van elke maat in beeldpunten binnen de doorlopende weergave.
+function maatPlekken(){
+  const p=plek.find(p=>p.door), vel=$('strook').firstElementChild, y=t=>vel.offsetTop+(p.top+(t-p.t0)*p.S)/p.H*vel.offsetHeight;
+  return loop.maten.map(m=>({m,y:y(m.t),e:y(m.t+m.len)}));
+}
+function toonPlaats(){
+  const p=huidig(), v=$('vlak'); if(!p) return;
+  if(doorlopend()){
+    const m=[...loop.maten].reverse().find(m=>m.t<=loop.t+1e-6)||loop.maten[0];
+    $('plaats').textContent=m.op?'opmaat':`maat ${m.nr} van ${loop.maten[loop.maten.length-1].nr}`;
+    $('vorige').disabled=v.scrollTop<4; loop.klaar=$('volgende').disabled=v.scrollTop+v.clientHeight>=v.scrollHeight-4;
+  }else{
+    const n=$('bladen').children.length; $('plaats').textContent=`blad ${p.vel+1} van ${n}`;
+    $('vorige').disabled=p.vel===0&&!$('vooruit_'); loop.klaar=$('volgende').disabled=p.vel===n-1;
+  }
+}
+function blader(richting){
+  if(!zelf()||!plek.length) return; const v=$('vlak');
+  if(!doorlopend()){
+    // Per blad twee stappen: eerst komt links het volgende blad klaar te staan, daarna de rest.
+    const st=[]; for(const q of plek) if(!q.door){
+      if(!st.some(x=>x.vel===q.vel)) st.push({vel:q.vel,t:q.t0});
+      const h=loop.helft[q.vel]; if(h&&$('vooruit').value==='ja'&&!st.some(x=>x.t===h.t)&&h.t>=q.t0-1e-6&&h.t<q.t1-1e-6) st.push({vel:q.vel,t:h.t});
+    }
+    let i=st.length-1; while(i>0&&st[i].t>loop.t+1e-6) i--;
+    const x=st[i+richting]; if(!x) return;
+    loop.t=x.t; plaatsLoper(); scrol(1); return;
+  }
+  // De eerste maat die niet geheel in beeld was, komt bovenaan; er valt dus niets weg.
+  const l=maatPlekken(), top=v.scrollTop, h=v.clientHeight;
+  const x=richting>0?l.find(x=>x.e>top+h+1):l.find(x=>x.y>=top-h+28);
+  if(x&&(richting>0?x.y>top+30:x.y<top-2)){loop.t=x.m.t;plaatsLoper();scrol(1)} else v.scrollTop=top+richting*h*.8;
+}
+let veegKlok=0;
+// Zelf gescrold in de doorlopende weergave: onthoud de bovenste maat.
+$('vlak').addEventListener('scroll',()=>{
+  if(!zelf()||!doorlopend()||Math.abs($('vlak').scrollTop-(loop.gezet??-9))<2) return;
+  clearTimeout(veegKlok); veegKlok=setTimeout(()=>{
+    if(!zelf()||!doorlopend()||!plek.length) return; const top=$('vlak').scrollTop, l=maatPlekken();
+    loop.gezet=top; loop.t=(l.find(x=>x.y>=top-2)||l[l.length-1]).m.t; plaatsLoper(); straks();
+  },150);
+});
+function zetWijze(w){
+  if(loop.aan) stopSpelen(); wijze=w; schrijf('wijze',w); bied(null); loop.klaar=false;
+  document.body.classList.toggle('zelf',w==='zelf'); $('wijze').lastElementChild.textContent=w==='zelf'?'Meespelen':'Zelf spelen';
+  slot(w==='zelf'); zetKnop(); toonWeergave();
 }
 function tik(nu,beurt=loop.beurt){
   if(!loop.aan||beurt!==loop.beurt) return;
@@ -636,18 +762,21 @@ function tik(nu,beurt=loop.beurt){
   if(stuk.tempo.length>1) toonTempo();
   if(loop.t>=loop.eind) stopSpelen(true); else requestAnimationFrame(x=>tik(x,beurt));
 }
+const zetKnop=()=>knopTekst(loop.t>1e-6&&loop.t<loop.eind-1e-6?'Verder':'Start');
 const knopTekst=t=>{$('start2').lastElementChild.textContent=t;document.body.classList.toggle('speelt',loop.aan);wakker()};
 // Knoppen tonen; tijdens het spelen na enkele seconden weer rustig wegvagen.
 let rustKlok=0;
 function wakker(){
   document.body.classList.remove('rust'); clearTimeout(rustKlok);
-  if(loop.aan) rustKlok=setTimeout(()=>{if(loop.aan)document.body.classList.add('rust')},3500);
+  if(loop.aan||zelf()) rustKlok=setTimeout(()=>{if(loop.aan||zelf())document.body.classList.add('rust')},3500);
 }
-async function naarTheater(meteen=true){
+async function naarTheater(){
   if(!stuk||!plek.length||inTheater()) return;
-  document.body.classList.add('vol'); history.pushState({theater:1},''); toonWeergave(); wakker();
+  if(!wijze){ // alleen de allereerste keer
+    const d=$('kies'); d.returnValue=''; d.onclose=()=>{if(d.returnValue){wijze=d.returnValue;naarTheater()}}; if(!d.open)d.showModal(); return;
+  }
+  document.body.classList.add('vol'); history.pushState({theater:1},''); zetWijze(wijze);
   if(!matchMedia('(display-mode: fullscreen)').matches) try{await Promise.race([document.documentElement.requestFullscreen({navigationUI:'hide'}),new Promise(r=>setTimeout(r,800))])}catch{}
-  if(meteen&&inTheater()&&!loop.aan) startPauze();
 }
 function uitTheater(){
   if(!inTheater()) return;
@@ -655,7 +784,7 @@ function uitTheater(){
   sluitTheater();
 }
 function sluitTheater(){
-  stopSpelen(); document.body.classList.remove('vol','paneel','rust'); toonWeergave();
+  document.body.classList.remove('vol','paneel','rust','zelf'); if($('vooruit_'))$('vooruit_').remove(); bied(null); stopSpelen(); toonWeergave();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function paneel(open){document.body.classList.toggle('paneel',open);wakker();toonWeergave();(open?$('klaar'):$('instel')).focus({preventScroll:true})}
@@ -663,48 +792,56 @@ function paneel(open){document.body.classList.toggle('paneel',open);wakker();too
 let slotje=null;
 async function slot(aan){
   try{
-    if(aan&&!slotje&&navigator.wakeLock){const w=await navigator.wakeLock.request('screen');if(loop.aan)slotje=w;else w.release()}
+    if(aan&&!slotje&&navigator.wakeLock){const w=await navigator.wakeLock.request('screen');if(loop.aan||zelf())slotje=w;else w.release()}
     else if(!aan&&slotje){const w=slotje;slotje=null;await w.release()}
   }catch{}
 }
 // Ander tabblad of scherm uit: pauzeren.
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&loop.aan)stopSpelen()});
-function stopSpelen(uitklinken){loop.aan=false;if(!uitklinken)stilte();loop.voor=0;knopTekst(loop.t>1e-6&&loop.t<loop.eind-1e-6?'Verder':'Start');slot(false);$('tel').hidden=true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&loop.aan)stopSpelen();if(zelf())slot(!document.hidden)});
+function stopSpelen(uitklinken){loop.aan=false;if(!uitklinken)stilte();loop.voor=0;zetKnop();slot(zelf());$('tel').hidden=true}
 async function startPauze(){
-  if(!stuk||!plek.length) return;
+  if(!stuk||!plek.length||zelf()) return; bied(null);
   if(loop.aan){stopSpelen();return}
   if(loop.t>=loop.eind-1e-6) loop.t=0;
   if($('aftel').checked){
     let i=loop.maten.findIndex(m=>loop.t<m.t+m.len-1e-6); if(loop.maten[i].op&&loop.maten[i+1]) i++;
     const m=loop.maten[i]; loop.tellen=m.tellen.length+1; loop.tel=m.len/loop.tellen; loop.voor=m.len; loop.tikNr=0;
   }
-  loop.aan=true; loop.gepland=loop.t; loop.y=null; knopTekst('Pauze'); slot(true);
+  loop.aan=true; loop.klaar=false; loop.gepland=loop.t; loop.y=null; knopTekst('Pauze'); slot(true);
   toonWeergave();
   const beurt=loop.beurt=(loop.beurt||0)+1; await wekAudio();
   if(!loop.aan||beurt!==loop.beurt) return; // intussen gepauzeerd
   loop.vorig=performance.now(); requestAnimationFrame(x=>tik(x,beurt));
 }
-// Klik naast een noot: begin bij die maat.
+// Tik tijdens pauze: bied aan om bij die maat te beginnen; verplaats niets ongevraagd.
+let vanafMaat=null;
+function bied(m){vanafMaat=m;$('vanaf').hidden=!m;if(m)$('vanaf').textContent=m.op?'Begin bij de opmaat':'Begin bij maat '+m.nr}
 function kiesPlek(e){
-  const svg=e.target.closest('svg'); if(!svg) return;
-  const b=svg.getBoundingClientRect(), door=!svg.classList.contains('blad'), vel=door?-1:[...$('bladen').children].indexOf(svg.parentNode);
+  bied(null); const svg=e.target.closest('svg'); if(!svg) return;
+  const b=svg.getBoundingClientRect(), door=!svg.classList.contains('blad'), blad=door?-1:[...$('bladen').children].indexOf(svg.parentNode);
+  const o=!door&&$('vooruit_')&&$('vooruit_').getBoundingClientRect(), vel=o&&e.clientX<o.right&&e.clientY>=o.top&&e.clientY<o.bottom?blad+1:blad;
   for(const p of plek) if(p.vel===vel){
     const x=(e.clientX-b.left)/b.width*p.W, y=(e.clientY-b.top)/b.height*p.H, t=p.t0+(y-p.top)/p.S;
     if(x<p.x1-10||x>p.x2||t<p.t0-.3||t>=p.t1) continue;
     const m=[...loop.maten].reverse().find(m=>m.t<=Math.max(t,p.t0)+1e-6);
-    loop.t=loop.gepland=m.t; loop.voor=0; stilte(); toonTempo(); plaatsLoper(); return;
+    bied(m); return;
   }
 }
 
 /* ---------- Instellingen per stuk ---------- */
-const VELDEN=['titel','sub','split','rijen','maten','raster','stop','opmaat','snel','geluid','weergave'], STANDAARD={};
+const VELDEN=['titel','sub','split','rijen','maten','raster','stop','opmaat','snel','geluid','weergave','vooruit'], STANDAARD={};
+// Begin van de maat waar zij was; aan het einde van het stuk weer vooraan.
+function plaatsNu(){
+  if(loop.klaar||loop.t>=loop.eind-1e-6) return null;
+  const m=[...loop.maten].reverse().find(m=>m.t<=loop.t+1e-6); return m&&m.t>0?{t:m.t,nr:m.nr}:null;
+}
 function leesInst(){
-  const o={aftel:$('aftel').checked,handen:[...handen],tonen:[...tonen],horen:[...horen],wissel:[...wissel]};
+  const o={plaats:plaatsNu(),aftel:$('aftel').checked,handen:[...handen],tonen:[...tonen],horen:[...horen],wissel:[...wissel]};
   for(const id of VELDEN) o[id]=$(id).value; return o;
 }
 function zetInst(o){
   for(const id of VELDEN) if(typeof o[id]==='string') $(id).value=o[id];
-  $('aftel').checked=o.aftel!==false; wissel=new Set(o.wissel);
+  $('aftel').checked=o.aftel!==false; wissel=new Set(o.wissel); loop.t=o.plaats&&o.plaats.t>0?o.plaats.t:0;
   if(o.handen.length===stuk.groepen.length){handen=[...o.handen];tonen=[...o.tonen];horen=[...o.horen]}
   document.querySelectorAll('.spoor').forEach((v,i)=>{
     v.querySelector('[data-wat=hand]').value=handen[i]; v.querySelector('[data-wat=tonen]').checked=tonen[i]; v.querySelector('[data-wat=horen]').checked=horen[i];
@@ -721,45 +858,64 @@ async function openKast(){
 }
 const winkel=m=>kast.db.transaction('stukken',m).objectStore('stukken');
 async function alles(){return kast.db?wacht_(winkel('readonly').getAll()):[...kast.geheugen.values()]}
-async function zet(x){if(kast.db)return wacht_(winkel('readwrite').put(x));if(!x.id)x.id=++kast.nr;kast.geheugen.set(x.id,x);return x.id}
-async function haalWeg(id){if(kast.db)return wacht_(winkel('readwrite').delete(id));kast.geheugen.delete(id)}
-// Wijzig alleen de genoemde velden, in één transactie, zodat bewaaracties elkaar niet overschrijven.
+// Pas klaar als de hele transactie echt op het apparaat staat.
+function schrijfKast(werk){
+  return new Promise((ok,nee)=>{
+    const tx=kast.db.transaction('stukken','readwrite'); let uit;
+    tx.oncomplete=()=>ok(uit); tx.onabort=tx.onerror=()=>nee(tx.error||Error('opslag'));
+    werk(tx.objectStore('stukken'),x=>{uit=x});
+  });
+}
+async function zet(x){
+  if(kast.db) return schrijfKast((w,klaar)=>{const q=w.put(x);q.onsuccess=()=>klaar(q.result)});
+  if(!x.id)x.id=++kast.nr;kast.geheugen.set(x.id,x);return x.id;
+}
+async function haalWeg(id){if(kast.db)return schrijfKast(w=>w.delete(id));kast.geheugen.delete(id)}
+// Wijzig alleen de genoemde velden, in één transactie, zodat bewaaracties elkaar niet overschrijven. Geeft terug of het lukte.
 async function wijzig(id,velden){
-  if(!kast.db){const x=kast.geheugen.get(id);if(x)Object.assign(x,velden);return}
-  const w=winkel('readwrite'), x=await wacht_(w.get(id)); if(x) await wacht_(w.put(Object.assign(x,velden)));
+  if(!kast.db){const x=kast.geheugen.get(id);if(x)Object.assign(x,velden);return true}
+  try{await schrijfKast(w=>{const q=w.get(id);q.onsuccess=()=>{if(q.result)w.put(Object.assign(q.result,velden))}});return opslag(true)}
+  catch{return opslag(false)}
 }
 let stukken=[], filter='alles', huidigId=null, laatsteInst='', bewaarKlok=0;
-const meld=t=>{$('melding').textContent=t};
+let openId=null;
+const meld=(t,id=null)=>{$('melding').textContent=t;openId=id;$('open').hidden=!id};
+const OPSLAG='Let op: de laatste wijziging kon niet worden bewaard. Misschien is de opslag van het apparaat vol.';
+const opslag=goed=>{$('opslagfout').textContent=goed?'':OPSLAG;return goed};
 const kaal=n=>n.replace(/\.(midi?|kar)$/i,'').replace(/_/g,' ').trim()||'Zonder naam';
 const zelfde=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
 async function voegToe(files){
-  const nieuw=[], dubbel=[], fout=[]; let laatste=null;
+  const nieuw=[], dubbel=[], fout=[], vol=[]; let laatste=null;
   for(const f of files){
     try{
       const data=await f.arrayBuffer(); leesMidi(data);
       const al=stukken.find(x=>zelfde(x.data,data)); if(al){dubbel.push(al.naam);laatste=al.id;continue}
       const x={naam:kaal(f.name),data,toegevoegd:Date.now(),gespeeld:0,ster:false,map:'',inst:null};
-      x.id=await zet(x); stukken.push(x); nieuw.push(x.naam); laatste=x.id;
-    }catch(e){fout.push(f.name+(e&&e.name==='QuotaExceededError'?' (geen ruimte meer)':''))}
+      try{x.id=await zet(x)}catch{vol.push(x.naam);continue}
+      stukken.push(x); nieuw.push(x.naam); laatste=x.id;
+    }catch{fout.push(f.name)}
   }
   const z=[]; if(nieuw.length) z.push(nieuw.length===1?`"${nieuw[0]}" is toegevoegd.`:nieuw.length+' stukken toegevoegd.');
   if(dubbel.length) z.push(dubbel.length===1?`"${dubbel[0]}" stond al in de lijst.`:dubbel.length+' stukken stonden al in de lijst.');
   if(fout.length) z.push('Niet toegevoegd, dit is geen bruikbaar muziekbestand (.mid): '+fout.join(', ')+'.');
-  meld(z.join(' ')); if(nieuw.length){filter='alles';$('zoek').value=''} toonLijst();
+  if(vol.length) z.push('Niet bewaard, waarschijnlijk is de opslag van het apparaat vol: '+vol.join(', ')+'.');
+  meld(z.join(' '),files.length===1&&dubbel.length?laatste:null); if(nieuw.length||dubbel.length){filter='alles';$('zoek').value=''} toonLijst();
+  toonKopie();
   if(nieuw.length&&navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   return laatste;
 }
+const onder=x=>{const p=x.inst&&x.inst.plaats, d=[x.map,p&&p.nr>0?'Verder bij maat '+p.nr:''].filter(Boolean).join(' \u00b7 ');return d?`<small>${esc(d)}</small>`:''};
 function toonLijst(){
   const mappen=[...new Set(stukken.map(x=>x.map).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));
   if(filter.startsWith('map:')&&!mappen.includes(filter.slice(4))) filter='alles';
   const keuzes=[['alles','Alles'],['laatst','Laatst gespeeld'],['ster','★ Favorieten'],...mappen.map(m=>['map:'+m,m])];
   $('filters').innerHTML=stukken.length?keuzes.map(([k,t])=>`<button data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(t)}</button>`).join(''):'';
   $('mappen').innerHTML=mappen.map(m=>`<option value="${esc(m)}">`).join('');
-  $('zoek').hidden=stukken.length<7; $('hulp').hidden=stukken.length>0;
+  $('zoek').hidden=!stukken.length; $('hulp').hidden=stukken.length>0;
   const z=$('zoek').hidden?'':$('zoek').value.trim().toLowerCase();
   const rij=stukken.filter(x=>(filter==='ster'?x.ster:filter==='laatst'?x.gespeeld:filter.startsWith('map:')?x.map===filter.slice(4):true)&&(!z||(x.naam+' '+x.map).toLowerCase().includes(z)))
     .sort((a,b)=>filter==='laatst'?b.gespeeld-a.gespeeld:a.naam.localeCompare(b.naam,'nl',{numeric:true}));
-  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="open">${esc(x.naam)}${x.map?`<small>${esc(x.map)}</small>`:''}</button>
+  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="open">${esc(x.naam)}${onder(x)}</button>
     <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="pdf" aria-label="PDF en instellingen: ${esc(x.naam)}">PDF</button><button class="meer" aria-label="Naam of mapje aanpassen: ${esc(x.naam)}">Wijzig</button></li>`).join('')
     ||(stukken.length?`<li><p style="padding:0 16px">${z?'Niets gevonden.':filter==='ster'?'Nog geen favorieten. Tik op de ster naast een stuk.':'Nog niets gespeeld.'}</p></li>`:'');
 }
@@ -767,14 +923,14 @@ async function openStuk(id,theater){
   await bewaarInst(); const x=stukken.find(x=>x.id===id); if(!x) return;
   huidigId=null; if(!laad(x.data.slice(0),x.naam,x.inst)){meld($('fout').textContent);return}
   huidigId=id; laatsteInst=JSON.stringify(leesInst()); meld('');
-  if(theater&&plek.length){x.gespeeld=Date.now();wijzig(id,{gespeeld:x.gespeeld}).catch(()=>{});naarTheater(false)}
+  if(theater&&plek.length){x.gespeeld=Date.now();wijzig(id,{gespeeld:x.gespeeld});naarTheater()}
   else{document.body.classList.remove('lijst');history.pushState({instel:1},'');toonWeergave()}
 }
 async function bewaarInst(){
   clearTimeout(bewaarKlok); if(!huidigId||!stuk) return;
   const inst=leesInst(), j=JSON.stringify(inst); if(j===laatsteInst) return;
   laatsteInst=j; const x=stukken.find(x=>x.id===huidigId); if(!x) return;
-  x.inst=inst; try{await wijzig(x.id,{inst})}catch{}
+  x.inst=inst; if(!await wijzig(x.id,{inst})) laatsteInst=''; // later opnieuw proberen
 }
 const straks=()=>{clearTimeout(bewaarKlok);bewaarKlok=setTimeout(bewaarInst,400)};
 for(const t of ['change','input','click']) document.addEventListener(t,straks);
@@ -789,7 +945,7 @@ $('stukken').addEventListener('click',async e=>{
     $('bNaam').value=x.naam; $('bMap').value=x.map; const d=$('bewerk'); d.returnValue=''; $('bWeg').textContent='Uit de lijst halen'; $('bWeg').dataset.zeker='';
     d.onclose=async()=>{
       if(d.returnValue==='ok'){x.naam=$('bNaam').value.trim()||x.naam;x.map=$('bMap').value.trim();await wijzig(id,{naam:x.naam,map:x.map})}
-      else if(d.returnValue==='weg'){await haalWeg(id);stukken=stukken.filter(y=>y.id!==id);if(huidigId===id)huidigId=null;meld(`"${x.naam}" is uit de lijst gehaald. Het originele bestand blijft op uw apparaat staan.`)}
+      else if(d.returnValue==='weg'){try{await haalWeg(id)}catch{opslag(false);return}stukken=stukken.filter(y=>y.id!==id);if(huidigId===id)huidigId=null;meld(`"${x.naam}" is uit de lijst gehaald. Het originele bestand blijft op uw apparaat staan.`)}
       toonLijst();
     }; d.showModal();
   }
@@ -798,13 +954,59 @@ $('stukken').addEventListener('click',async e=>{
 $('bWeg').addEventListener('click',e=>{if(!e.target.dataset.zeker){e.preventDefault();e.target.dataset.zeker='1';e.target.textContent='Tik nogmaals om weg te halen'}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;toonLijst()}});
 $('zoek').addEventListener('input',toonLijst);
+$('open').addEventListener('click',()=>{if(openId)openStuk(openId,true)});
 $('terug').addEventListener('click',()=>{if(history.state&&history.state.instel)history.back();else naarLijst()});
 function naarLijst(){bewaarInst();document.body.classList.add('lijst');toonLijst()}
 addEventListener('popstate',()=>{
-  if($('bewerk').open) $('bewerk').close('');
+  for(const d of document.querySelectorAll('dialog[open]')) d.close('');
   if(inTheater()){sluitTheater();if(document.body.classList.contains('lijst')){bewaarInst();toonLijst()}}
   else if(!(history.state&&history.state.instel)) naarLijst();
 });
+
+/* ---------- Reservekopie: één bestand met alle muziek en instellingen ---------- */
+const naar64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)};
+const van64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
+function toonKopie(){
+  const d=+lees('kopie'); $('kopieMaak').disabled=!stukken.length;
+  $('kopieInfo').textContent=d?'Laatste reservekopie: '+new Date(d).toLocaleDateString('nl',{day:'numeric',month:'long',year:'numeric'})+'. Bewaar het bestand ook op een ander apparaat.':'Er is nog geen reservekopie gemaakt.';
+}
+async function maakKopie(){
+  await bewaarInst(); const deel=['{"soort":"klavarskribo-reservekopie","versie":1,"datum":'+JSON.stringify(new Date().toISOString())+',"stukken":['];
+  stukken.forEach((x,i)=>{const {id,data,...rest}=x;deel.push((i?',':'')+JSON.stringify({...rest,data:naar64(data)}))});
+  deel.push(']}'); return new Blob(deel,{type:'application/json'});
+}
+// Een kopie kan van een ander apparaat komen of beschadigd zijn: neem alleen geldige gegevens over.
+function schoneInst(o){
+  if(!o||typeof o!=='object'||![o.handen,o.tonen,o.horen,o.wissel].every(Array.isArray)||!o.handen.every(h=>/^[RLS]$/.test(h))) return null;
+  const p=o.plaats, uit={aftel:o.aftel!==false,handen:o.handen,tonen:o.tonen.map(Boolean),horen:o.horen.map(Boolean),wissel:o.wissel.filter(Number.isInteger),plaats:p&&p.t>0&&p.nr>=0?{t:+p.t,nr:+p.nr}:null};
+  for(const id of VELDEN) if(typeof o[id]==='string') uit[id]=o[id]; return uit;
+}
+async function zetKopieTerug(file){
+  let k; try{k=JSON.parse(await file.text())}catch{}
+  if(!k||k.soort!=='klavarskribo-reservekopie'||!Array.isArray(k.stukken)){meld('Dit is geen reservekopie van Klavarskribo. Er is niets gewijzigd.');return}
+  let al=0, stuk_=0; const nieuw=[];
+  for(const y of k.stukken){
+    try{
+      const data=van64(y.data); leesMidi(data);
+      if(stukken.some(x=>zelfde(x.data,data))||nieuw.some(x=>zelfde(x.data,data))){al++;continue}
+      nieuw.push({naam:String(y.naam||'Zonder naam'),data,toegevoegd:+y.toegevoegd||Date.now(),gespeeld:+y.gespeeld||0,ster:!!y.ster,map:String(y.map||''),inst:schoneInst(y.inst)});
+    }catch{stuk_++}
+  }
+  try{ // alles of niets
+    if(kast.db&&nieuw.length){const ids=[];await schrijfKast(w=>nieuw.forEach((x,i)=>{const q=w.add(x);q.onsuccess=()=>{ids[i]=q.result}}));nieuw.forEach((x,i)=>{x.id=ids[i]})}
+    else for(const x of nieuw) await zet(x);
+  }catch{meld('De reservekopie kon niet worden teruggezet. Misschien is de opslag van het apparaat vol. Er is niets gewijzigd.');return}
+  stukken.push(...nieuw); filter='alles'; $('zoek').value='';
+  meld(`${nieuw.length} ${nieuw.length===1?'stuk':'stukken'} teruggezet.`+(al?` ${al} ${al===1?'stond':'stonden'} al in de lijst en ${al===1?'is':'zijn'} niet gewijzigd.`:'')+(stuk_?` ${stuk_} beschadigd en overgeslagen.`:''));
+  toonLijst(); toonKopie(); $('lijst').scrollTop=0;
+}
+$('kopieMaak').addEventListener('click',async()=>{
+  const nu=new Date(), a=document.createElement('a'), d=[nu.getFullYear(),nu.getMonth()+1,nu.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+  a.href=URL.createObjectURL(await maakKopie()); a.download=`Klavarskribo reservekopie ${d}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  schrijf('kopie',Date.now()); toonKopie();
+});
+$('kopieLees').addEventListener('change',e=>{const f=e.target.files[0];if(f)zetKopieTerug(f)});
+$('kopieLees').addEventListener('click',e=>{e.target.value=''});
 
 /* ---------- Installeren, offline werken en bestanden ontvangen ---------- */
 let vraag=null;
@@ -821,8 +1023,8 @@ async function ontvangen(){
 }
 async function begin(){
   for(const id of VELDEN) STANDAARD[id]=$(id).value;
-  try{const v=localStorage.getItem('volume');if(v!==null)$('volume').value=v}catch{}
-  history.replaceState(null,''); await openKast(); try{stukken=await alles()}catch{} toonLijst();
+  const v=lees('volume'); if(v!==null) $('volume').value=v; const w=lees('wijze'); if(w==='zelf'||w==='mee') wijze=w;
+  history.replaceState(null,''); await openKast(); try{stukken=await alles()}catch{$('opslagfout').textContent='Uw muzieklijst kon niet worden gelezen. Sluit de app en open hem opnieuw. Wis geen gegevens.'} toonLijst(); toonKopie();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
   await ontvangen().catch(()=>meld('Het gedeelde bestand kon niet worden geopend.'));
   if('launchQueue' in window) launchQueue.setConsumer(async p=>{if(p.files&&p.files.length){const id=await voegToe(await Promise.all(p.files.map(h=>h.getFile())));if(p.files.length===1&&id)openStuk(id,true)}});
@@ -832,7 +1034,7 @@ async function begin(){
 function laad(buf,naam,inst){
   $('fout').textContent=$('bewaard').textContent='';
   try{
-    const nieuw=leesMidi(buf); stopSpelen(); loop.t=0; stuk=nieuw; wissel=new Set(); handen=kiesHanden(stuk.groepen);
+    const nieuw=leesMidi(buf); stopSpelen(); loop.t=0; loop.klaar=false; stuk=nieuw; wissel=new Set(); handen=kiesHanden(stuk.groepen);
     $('titel').value=naam.replace(/\.(midi?|kar)$/i,''); $('sub').value=''; $('maten').value=''; $('opmaat').value=0; $('raster').value='auto';
     for(const id of VELDEN) $(id).value=STANDAARD[id]; $('aftel').checked=true; $('wisselen').checked=false; document.body.classList.remove('wissel');
     $('titel').value=naam.replace(/\.(midi?|kar)$/i,'');
@@ -863,8 +1065,8 @@ for(const id of ['split','rijen','raster','stop']) $(id).addEventListener('chang
 for(const id of ['titel','sub','maten','opmaat']) $(id).addEventListener('input',teken);
 $('vlak').addEventListener('click',e=>{const rustig=document.body.classList.contains('rust');const k=e.target.closest('.kop');if(!k||k.dataset.id==null||!$('wisselen').checked){
   // Tijdens het spelen haalt een tik alleen de knoppen tevoorschijn of weg; gepauzeerd kiest hij de maat.
-  if(inTheater()&&loop.aan){if(rustig)wakker();else if(!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}}
-  else kiesPlek(e);
+  if(inTheater()&&(loop.aan||zelf())){if(rustig)wakker();else if(!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}}
+  else if(inTheater()) kiesPlek(e);
   return}const i=+k.dataset.id;wissel.has(i)?wissel.delete(i):wissel.add(i);teken()});
 $('herstel').addEventListener('click',()=>{wissel.clear();teken()});
 $('druk').addEventListener('click',()=>print());
@@ -878,9 +1080,13 @@ $('pdf').addEventListener('click',()=>{
 });
 $('start').addEventListener('click',()=>naarTheater());
 $('start2').addEventListener('click',startPauze);
+$('vanaf').addEventListener('click',()=>{const m=vanafMaat;bied(null);if(!m||loop.aan)return;loop.t=loop.gepland=m.t;loop.voor=0;stilte();zetKnop();toonTempo();plaatsLoper();$('start2').focus({preventScroll:true})});
 $('sluit').addEventListener('click',uitTheater);
 $('instel').addEventListener('click',()=>paneel(true));
 $('klaar').addEventListener('click',()=>paneel(false));
+$('wijze').addEventListener('click',()=>zetWijze(wijze==='zelf'?'mee':'zelf'));
+$('vorige').addEventListener('click',()=>blader(-1));
+$('volgende').addEventListener('click',()=>blader(1));
 // Volledig scherm verlaten met Esc of de terugknop sluit ook het theater.
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)uitTheater()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&inTheater())wakker()});
@@ -889,11 +1095,14 @@ $('begin').addEventListener('click',()=>{const speelde=loop.aan;loop.t=0;stopSpe
 for(const [id,d] of [['trager',-10],['sneller',10]]) $(id).addEventListener('click',()=>{$('snel').value=+$('snel').value+d;toonTempo();wakker()});
 $('snel').addEventListener('input',toonTempo);
 $('wisselen').addEventListener('change',e=>document.body.classList.toggle('wissel',e.target.checked));
-$('volume').addEventListener('input',()=>{try{localStorage.setItem('volume',$('volume').value)}catch{}if(audio.ctx)audio.uit.gain.setTargetAtTime(sterkte(),audio.ctx.currentTime,.02)});
+$('volume').addEventListener('input',()=>{schrijf('volume',$('volume').value);if(audio.ctx)audio.uit.gain.setTargetAtTime(sterkte(),audio.ctx.currentTime,.02)});
 $('geluid').addEventListener('change',herplan);
-$('weergave').addEventListener('change',toonWeergave);
+for(const id of ['weergave','vooruit']) $(id).addEventListener('change',toonWeergave);
 addEventListener('keydown',e=>{
   if(e.code==='Escape'&&inTheater()){if(document.body.classList.contains('paneel'))paneel(false);else uitTheater()}
+  const kant={ArrowRight:1,ArrowDown:1,PageDown:1,Space:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.code];
+  if(zelf()){if(kant&&!e.target.closest('aside')&&!(e.code==='Space'&&e.target.closest('button'))){e.preventDefault();blader(kant)}return}
+  if(document.querySelector('dialog[open]')) return;
   if(e.code==='Space'&&stuk&&(inTheater()||!document.body.classList.contains('lijst'))&&!e.target.closest('input:not([type=range]),select,button,summary')){e.preventDefault();if(inTheater())startPauze();else naarTheater()}
 });
 window.klaar=begin();
