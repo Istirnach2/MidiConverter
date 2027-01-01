@@ -2,17 +2,16 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<!-- De pagina kan zelf niets versturen (geen connect-src): muziek blijft op het apparaat. -->
+<!-- De pagina kan alleen verbinding maken met BitMidi.com, voor het zoeken naar muziek. De eigen muziek blijft op het apparaat. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://bitmidi.com">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
 <meta name="theme-color" content="#4d0216">
-<meta name="versie" content="2.0">
+<meta name="versie" content="2.1">
 <style>
 :root{--hoofd:#8e1538;--diep:#4d0216;--zacht:#ebdfd3;--inkt:#2a1018;--grijs:#66545a;--rand:#dccfc4;--vlak:#f3ede6;--groen:#cde7c0;--focus:#8e1538}
-body.vol{--focus:#cde7c0}
-body.vol aside,body.vol dialog{--focus:#8e1538}
+body.vol:not(.zelf) #knoppen,body.vol:not(.zelf) #boven{--focus:#cde7c0}
 *{box-sizing:border-box}
 html,body{overscroll-behavior:none}
 body{margin:0;font:18px/1.4 "Segoe UI",Arial,sans-serif;color:#1c1c1c;background:#e4e5e7;display:flex;height:100vh;height:100dvh}
@@ -71,7 +70,7 @@ details h2{border:0}
 .spoor .vink{margin:8px 0}
 .spoor.uit{background:#f1f2f3;color:#555}
 input[type=range]{width:100%;height:34px}
-#knoppen,#boven,#paneelkop{display:none}
+#knoppen,#boven,#paneelkop,#bladkop{display:none}
 /* Mijn muziek */
 #lijst{display:none}
 @media screen{
@@ -115,20 +114,17 @@ button.keus{font-size:24px;min-height:96px}
 button.rood{background:#fff;color:#a40000;border-color:#a40000}
 @media screen{
 /* Theatermodus: alleen de muziek, met een rustige laag knoppen */
-body.vol{background:#25282c}
 body.vol .alleen-start{display:none}
 body.vol aside{display:none}
 body.vol #vlak{padding:0;scrollbar-width:none}
 /* Vegen verschuift de muziek niet: tijdens het spelen en bij hele bladen staat het beeld vast */
-body.vol.speelt #vlak,body.vol.staand:not(.door) #vlak,body.vol.zelf:not(.door) #vlak{overflow:hidden;touch-action:none}
+body.vol.speelt #vlak,body.vol.multi #vlak{overflow:hidden;touch-action:none}
 body.vol:not(.zelf) #vlak{touch-action:none}
 body.vol #vlak{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.vol .vel{box-shadow:none}
 /* Pianorol: de balk staat stil op een kwart van het scherm en de muziek schuift eronderdoor */
 body.vol.door:not(.zelf) #strook{padding:25vh 0 75vh}
 body.vol.door:not(.zelf) #strook .vel{margin-bottom:0}
-body.vol:not(.door) .vel{width:var(--blad);margin:4px auto 12px}
-body.vol.staand:not(.door) .vel,body.vol.zelf:not(.door) .vel{margin-bottom:100vh}
 body.vol #knoppen{display:flex;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);gap:10px;align-items:center;padding:10px 14px;border-radius:22px;background:#1b1e22d9;transition:opacity .25s}
 body.vol #boven{display:flex;position:absolute;right:16px;top:16px;gap:10px}
 .rond{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;min-height:76px;padding:6px 4px;border:0;border-radius:16px;background:#3b4149;color:#fff;font-size:15px;transition:opacity .4s}
@@ -146,26 +142,33 @@ body:not(.vol) .pas,body.zelf .pas{display:none}
 #pasKeuze:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:12px}#pasKeuze label{margin:0;flex:none}#pasKeuze select{flex:1;min-width:0;margin:0}
 body:not(.vol) #micMeld,body.paneel #micMeld:not([hidden]){display:none}
 body.vol.zelf:is(.mic,.balk) #loper{visibility:visible}
-body:not(.zelf) .alleen-zelf,body.vol:not(.zelf) #indeling{display:none}
+body:not(.zelf) .alleen-zelf,body.vol #indeling{display:none}
 .keus:has(svg){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.keus svg{width:44px;height:44px;grid-row:1/3}.keus:has(svg) small{grid-column:2}.keus+.keus{--balk:var(--hoofd)}
-body.vol.zelf.multi #bladen{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:100%;margin:0 auto}
-body.vol.zelf.multi:not(.door) .vel{margin:4px;position:relative}
-body.vol.zelf.multi .vel:not(.inb){display:none}
-body.vol.zelf.multi .vel.straks{background:var(--zacht)}
-body.vol.zelf.multi .vel.straks::before{content:'Volgend blad';position:absolute;left:0;right:0;top:1%;text-align:center;font-weight:700;font-size:calc(var(--blad)*.03);color:var(--hoofd);z-index:1}
+/* Hele bladen: samen precies zo groot als het scherm */
+body.vol.multi #bladen{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;height:100%;margin:0 auto}
+body.vol.multi .vel{width:var(--bw);height:var(--bh);max-width:none;margin:0}
+body.vol.multi .blad{height:100%}
+body.vol.multi .vel:not(.inb){display:none}
+body.vol.multi .vel.straks{background:var(--zacht)}
+body.vol.multi .vel.straks::before{content:'Volgend blad';position:absolute;left:0;right:0;top:1px;text-align:center;font-weight:700;font-size:15px;color:var(--hoofd);z-index:1}
+/* Smalle kop met de titel; de knoppen rechtsboven staan hierin en bedekken zo geen muziek */
+body.vol.multi #bladkop{display:flex;flex-direction:column;justify-content:center;flex:none;height:60px;padding:0 410px 0 18px;background:var(--vlak);color:var(--diep);line-height:1.2}
+#bladkop>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ktitel{font-size:20px}#ksub{font-size:15px;color:var(--grijs)}
+body.vol:not(.zelf) #bladkop{padding-right:540px}
+body.vol.multi #boven{top:5px;right:8px;gap:8px}
 body.mic:not(.zelf) :is(#trager,#sneller,#snelTekst){display:none}
-body.vol:not(.zelf) #micMeld:not([hidden]){bottom:170px}
+body.vol:not(.zelf) #micMeld:not([hidden]){bottom:24px}
 #micKnop.rond[aria-pressed=true]{background:var(--groen);color:var(--diep)}
 body:not(.paneel) #micMeld:not([hidden]){position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(88%,560px);margin:0;padding:14px 22px;border-radius:20px;background:#1b0a10e6;color:#fff;font-size:19px;text-align:center;pointer-events:none}
 #opnKnoppen:not([hidden]){display:flex;gap:10px;margin-top:12px}#opnKnoppen button{flex:1;margin:0;min-width:0}#micInfo:empty{display:none}
 /* Bladmuziek: vaste balk onder de muziek, zodat er niets bedekt wordt */
 body.vol.zelf #loper{visibility:hidden}
-body.vol.zelf #knoppen{position:static;transform:none;border-radius:0;justify-content:center;background:#1b1e22;flex:none}
+body.vol.multi #knoppen{position:static;transform:none;border-radius:0;justify-content:center;flex:none}
 body.zelf .mee,body:not(.zelf) .blz{display:none}
-#volgende{width:170px;min-height:88px;background:var(--hoofd);font-size:19px}
-#vorige{width:130px;min-height:88px;font-size:17px}
+#volgende{width:170px;min-height:72px;background:var(--hoofd);font-size:19px}
+#vorige{width:130px;min-height:72px;font-size:17px}
 .rond:disabled{opacity:.35}
-#plaats{color:#fff;font-weight:600;min-width:140px;text-align:center}
+#plaats{color:var(--diep);font-weight:600;min-width:140px;text-align:center}
 /* Instellingen tijdens het spelen */
 body.vol.paneel aside{display:block;order:2;width:390px;border:0;z-index:2}
 body.vol.paneel #paneelkop{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-16px;margin:-16px -16px 8px;padding:12px 16px;background:#fff;border-bottom:1px solid #ddd;z-index:1}
@@ -175,11 +178,12 @@ body.vol.paneel #instel{visibility:hidden}
 }
 @media screen and (max-width:900px){
 body.vol.paneel aside{position:fixed;left:0;right:0;bottom:0;width:auto;height:46%;box-shadow:0 -4px 18px #0007}
-body.vol.paneel #knoppen{bottom:calc(46% + 12px)}
+body.vol.paneel:not(.door):not(.multi) #knoppen{bottom:calc(46% + 12px)}
 }
 @media screen and (max-width:640px){
 body:not(.vol) aside{width:100%}body:not(.vol) main{display:none}
 .rond{width:68px;font-size:13px}#start2{width:104px}body.vol #knoppen{gap:5px;padding:8px}#snelTekst{min-width:44px}#volgende{width:88px;font-size:15px;padding:6px 2px}#vorige{width:60px}#begin{width:58px}body:not(.zelf) #begin{width:68px}#micKnop{width:72px}#plaats{min-width:0;width:70px;font-size:15px}
+body.vol.multi #bladkop{padding-right:225px;padding-left:10px}#ktitel{font-size:16px}#ksub{font-size:13px}body:not(.multi) #boven .rond{font-size:12px}
 }
 /* ---------- Vormgeving (alleen scherm; PDF en afdruk blijven gelijk) ---------- */
 @media screen{
@@ -221,6 +225,7 @@ input[type=range]{accent-color:var(--hoofd)}
 #stukken .ster{font-size:34px;color:#7b6a6f}
 #stukken .ster[aria-pressed=true]{color:var(--hoofd)}
 #stukken .pdf,#stukken .meer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--grijs);padding:4px 8px;min-width:68px}
+#stukken li:has(.overal){flex-wrap:wrap;align-items:center;padding:14px 16px}#stukken li:has(.overal) p{margin:0;flex:1;min-width:220px}#stukken .overal{background:var(--diep);color:#fff;min-height:56px;padding:10px 22px}
 #stukken svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}
 #hulp,#kopie{background:#fff;border:0;border-radius:20px;padding:22px 26px;box-shadow:0 1px 2px #2a101814,0 6px 18px #2a10180d}
 #kopie .info{margin:0 0 12px}
@@ -288,11 +293,22 @@ body:not(.vol) #dBlad{order:-1}
 #bewerk{max-height:92vh;overflow:auto;box-sizing:border-box}
 #vind p,#veel p{margin:0 0 8px}
 /* Spelen */
-body.vol{background:#1b0a10}
+body.vol{background:#fff}body.vol.multi,body.vol.multi #vlak{background:var(--zacht)}
 body.vol .vel{border-radius:0}
 .rond{border-radius:22px;background:#ffffff14}
 body.vol #knoppen{background:#1b0a10e0;border-radius:32px;padding:12px 16px}
-body.vol.zelf #knoppen{background:#1b0a10}
+body.vol.multi #knoppen{background:var(--vlak);padding:7px 12px}
+body.multi #snelTekst{color:var(--diep)}
+body.multi #knoppen .rond:not(#volgende):not(#start2):not([aria-pressed=true]),body.multi #boven .rond:not([aria-pressed=true]){background:var(--zacht);color:var(--diep)}
+body.multi #knoppen .rond{min-height:72px;border-radius:20px}body.multi .rond:disabled{opacity:.45}
+body.multi #boven .rond{flex-direction:row;gap:6px;width:auto;min-height:50px;padding:4px 12px;font-size:16px}body.multi #boven .rond svg{width:24px;height:24px}
+/* Pianorol: alle knoppen staan boven de balk, waar alleen al gespeelde muziek is */
+@media(min-height:600px){
+body.vol.door #knoppen{bottom:auto;top:98px}
+body.vol.door #knoppen,body.vol.door #start2{min-height:0}
+body.vol.door #knoppen{padding:8px 12px}body.vol.door #start2{min-height:84px}
+}
+@media(min-height:600px) and (min-width:1100px){body.vol.door:not(.paneel) #knoppen{top:12px;left:16px;transform:none}}
 #boven .rond{background:#1b0a10d9}
 #start2,#volgende{background:var(--groen);color:var(--diep);border-radius:28px}
 .rond:disabled{background:#ffffff14;color:#fff}
@@ -316,6 +332,7 @@ dialog h2{font-size:27px;margin-bottom:12px}
 #gVoet[hidden]{display:none}
 #gStap{color:var(--grijs);font-size:17px;text-align:center}
 #gids .rondleiding{font-size:21px;min-height:68px;margin:0 0 18px}
+.hversie{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--vlak);border-radius:16px;padding:10px 12px 10px 18px;margin-bottom:14px;font-size:18px}.hversie span{flex:1;min-width:150px;color:var(--grijs)}.hversie button{width:auto;margin:0;min-height:52px}
 #gids .ond{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #gids .ond button{margin:0;min-height:64px;text-align:left;padding:10px 18px;background:var(--vlak);color:var(--inkt);box-shadow:none}
 .prent{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;background:var(--vlak);border-radius:20px;padding:20px 14px;margin-bottom:18px;font-size:17px;font-weight:600}
@@ -329,13 +346,14 @@ dialog h2{font-size:27px;margin-bottom:12px}
 }
 @media screen and (max-width:900px){body.vol.paneel aside{border-radius:28px 28px 0 0}}
 @media screen and (max-width:640px){
+body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:column;gap:0;width:68px;padding:2px;font-size:12px}body.multi #boven{gap:4px!important}body.vol.door #boven{top:6px}body.vol.door #knoppen{top:88px;padding:6px}body.vol.door #knoppen .rond,body.vol.door #start2{min-height:68px}
 #lijst{padding:12px!important}.kopregel #nieuw{font-size:18px}.kopregel{padding:22px 18px;border-radius:22px}.kopregel h1{font-size:30px}
 #stukken li{flex-wrap:wrap}#stukken .open{flex-basis:100%}#stukken .ster{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4 portrait;margin:0}
 @media print{
- aside,.pas,#micMeld,main #leegmelding,#vooruit_,#knoppen,#boven,#strook,#loper,#tel{display:none!important}
+ aside,.pas,#micMeld,main #leegmelding,#vooruit_,#bladkop,#knoppen,#boven,#strook,#loper,#tel{display:none!important}
  #bladen{display:block!important}
  body,main,#vlak{display:block;height:auto;overflow:visible;padding:0;margin:0;background:#fff}
  .vel{margin:0;width:210mm;max-width:none;box-shadow:none;break-after:page;break-inside:avoid}
@@ -384,6 +402,9 @@ dialog h2{font-size:27px;margin-bottom:12px}
 <dialog id="veel" aria-labelledby="vk"><form method="dialog"><h2 id="vk"></h2>
  <p>Er kunnen meer noten op het blad staan dan u met twee handen kunt spelen. U kunt elke partij beluisteren en kiezen welke u wilt zien.</p>
  <button value="kies">Partijen kiezen</button><button value="alles" class="licht">Alles laten staan</button></form></dialog>
+<dialog id="twijfel" aria-labelledby="tk"><form method="dialog"><h2 id="tk"></h2>
+ <p id="tUitleg"></p><p id="tNamen"></p>
+ <button value="">Niet toevoegen</button><button value="ja" class="licht">Toch toevoegen</button></form></dialog>
 <dialog id="vind" aria-labelledby="vik">
  <div class="gtop"><h2 id="vik">Nieuwe muziek zoeken</h2><button id="vDicht" class="licht">Sluiten</button></div>
  <form id="vForm"><label for="vNaam">Naam van het stuk of de artiest</label><div class="naast"><input type="text" id="vNaam" autocomplete="off" enterkeyhint="search" placeholder="Bijvoorbeeld ABBA"><button id="vZoek">Zoeken</button></div></form>
@@ -457,6 +478,7 @@ dialog h2{font-size:27px;margin-bottom:12px}
  </div>
 </aside>
 <main>
+ <div id="bladkop"><b id="ktitel"></b><span id="ksub"></span></div>
  <div id="vlak"><p id="leegmelding" hidden></p><div id="bladen"></div><div id="strook"></div></div>
  <div id="tel" hidden></div>
  <p id="micMeld" role="status" hidden></p>
@@ -488,6 +510,7 @@ let stuk=null, wissel=new Set(), handen=[], tonen=[], horen=[];
 // De 128 vaste instrumentnummers van General MIDI.
 const INSTRUMENT=`Vleugel,Piano,Elektrische vleugel,Honkytonkpiano,Elektrische piano,Elektrische piano,Klavecimbel,Clavinet,Celesta,Klokkenspel,Speeldoos,Vibrafoon,Marimba,Xylofoon,Buisklokken,Hakkebord,Hammondorgel,Orgel,Rockorgel,Kerkorgel,Harmonium,Accordeon,Mondharmonica,Bandoneon,Spaanse gitaar,Westerngitaar,Jazzgitaar,Elektrische gitaar,Gedempte gitaar,Elektrische gitaar,Elektrische gitaar,Gitaar (flageolet),Contrabas,Basgitaar,Basgitaar,Fretloze basgitaar,Basgitaar,Basgitaar,Synthesizerbas,Synthesizerbas,Viool,Altviool,Cello,Contrabas,Strijkers (tremolo),Strijkers (geplukt),Harp,Pauken,Strijkers,Strijkers,Synthesizerstrijkers,Synthesizerstrijkers,Koor,Zangstem,Synthesizerkoor,Orkestaccent,Trompet,Trombone,Tuba,Gedempte trompet,Hoorn,Koperblazers,Synthesizerkoper,Synthesizerkoper,Sopraansaxofoon,Altsaxofoon,Tenorsaxofoon,Baritonsaxofoon,Hobo,Althobo,Fagot,Klarinet,Piccolo,Dwarsfluit,Blokfluit,Panfluit,Flesfluit,Shakuhachi,Fluiten,Ocarina`.split(',');
 for(let i=80;i<128;i++) INSTRUMENT[i]=i<104?'Synthesizer':['Sitar','Banjo','Shamisen','Koto','Kalimba','Doedelzak','Volksviool','Schalmei'][i-104]||(i<120?'Slaginstrument':'Geluidseffect');
+const MAXGAT=160, LANG=6000; // in kwartnoten
 function leesMidi(buf){
   const d=new Uint8Array(buf); let p=0;
   const tag=i=>String.fromCharCode(...d.subarray(i,i+4)), u32=i=>(d[i]*2**24)+(d[i+1]<<16)+(d[i+2]<<8)+d[i+3];
@@ -497,32 +520,32 @@ function leesMidi(buf){
   if(div&0x8000) throw Error('Dit MIDI-bestand gebruikt filmtijdcode (SMPTE) en bevat geen maatindeling.');
   if(!div) throw Error('Dit MIDI-bestand bevat geen geldige tijdindeling.');
   p+=8+u32(p+4);
-  const groepen=new Map(), sig=[], tempo=[]; let nr=0, eind=0, onvolledig=false, slagwerk=false;
+  const groepen=new Map(), sig=[], tempo=[]; let nr=0, eind=0, onvolledig=false, slagwerk=false, schade=false;
   const klankNr=[], eersteKlank=[]; // gekozen instrument per kanaal
   while(p+8<=d.length){
     const len=u32(p+4); if(p+8+len>d.length) onvolledig=true;
     const end=Math.min(d.length,p+8+len), track=tag(p)==='MTrk'; let q=p+8; p=end;
     if(!track) continue;
     nr++; let t=0, st=0, naam=''; const aan=new Map();
-    const vl=()=>{let v=0,c;do{if(q>=end)return v;c=d[q++];v=v*128+(c&127)}while(c&128);return v};
+    const vl=()=>{let v=0,c,k=0;do{if(q>=end)return v;c=d[q++];v=v*128+(c&127);if(++k>4)schade=true}while(c&128);return v};
     const uit=(k,t)=>{const l=aan.get(k);if(l&&l.length){const n=l.shift();n.e=t/div;}};
     while(q<end){
       t+=vl(); if(q>=end) break;
       if(d[q]&128) st=d[q++];
       if(st===0xFF){
-        const type=d[q++], L=vl(), b=d.subarray(q,q+L); q+=L;
+        const type=d[q++], L=vl(), b=d.subarray(q,q+L); q+=L; if(q>end) schade=true;
         if(type===3&&!naam){try{naam=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{naam=new TextDecoder('windows-1252').decode(b)}}
         if(type===0x58&&L>=2&&b[0]) sig.push({t:t/div,n:b[0],d:2**b[1]});
         if(type===0x51&&L===3){const us=(b[0]<<16)|(b[1]<<8)|b[2];if(us)tempo.push({t:t/div,q:us/1e6})}
         if(type===0x2F) break;
         st=0; continue;
       }
-      if(st===0xF0||st===0xF7){q+=vl();st=0;continue}
+      if(st===0xF0||st===0xF7){const L=vl();q+=L;if(q>end)schade=true;st=0;continue}
       if(st<0x80) throw Error('Het MIDI-bestand is beschadigd.');
       const cmd=st&0xF0, ch=st&15;
-      if(cmd===0xC0){klankNr[ch]=d[q++];eersteKlank[ch]??=klankNr[ch];continue}
+      if(cmd===0xC0){if(d[q]>127)schade=true;klankNr[ch]=d[q++];eersteKlank[ch]??=klankNr[ch];continue}
       if(cmd===0xD0){q++;continue}
-      const a=d[q++], v=d[q++];
+      const a=d[q++], v=d[q++]; if(a>127||v>127) schade=true; // gegevens zijn in een gaaf bestand nooit hoger
       if(ch===9&&cmd===0x90&&v>0) slagwerk=true;
       if(cmd!==0x90&&cmd!==0x80||ch===9) continue;
       const k=ch*128+a;
@@ -540,7 +563,9 @@ function leesMidi(buf){
   if(!g.length) throw Error('Er staan geen noten in dit MIDI-bestand.');
   const noten=[]; g.forEach((x,i)=>x.noten.forEach(n=>noten.push({...n,g:i,id:noten.length})));
   sig.sort((a,b)=>a.t-b.t); tempo.sort((a,b)=>a.t-b.t);
-  return {groepen:g,noten,sig,tempo,onvolledig,slagwerk};
+  // Een gat van ruim honderd tellen zonder enige noot wijst op beschadigde tijdgegevens.
+  const s=noten.map(n=>n.s).sort((a,b)=>a-b); if(s.some((x,i)=>i&&x-s[i-1]>MAXGAT)) schade=true;
+  return {groepen:g,noten,sig,tempo,onvolledig,slagwerk,schade,lang:eind>LANG};
 }
 
 /* Voorstel per spoor: R, L of S (splitsen op toonhoogte) */
@@ -641,33 +666,31 @@ function teken(){
   const {noten,raster}=verwerk(tonen), klinkt=verwerk(horen).noten, eindNoten=laatsteNoot([...noten,...klinkt]);
   if(!noten.length){$('bladen').innerHTML=$('strook').innerHTML='';plek=[];stopSpelen();$('pdf').disabled=$('start').disabled=true;$('info').textContent='Er is niets te tonen. Zet bij minstens één partij Op het blad aan.';$('druk').disabled=true;return}
   const beginNoten=eersteNoot([...noten,...klinkt]), maten=zonderLeeg(maakMaten(eindNoten),beginNoten), laatste=maten[maten.length-1], eind=laatste.t+laatste.len;
-  const tk=tekens(noten,eind), vraag=+$('rijen').value, gr=loop.tekenG=zelf()?+grootte:1;
+  const tk=tekens(noten,eind), vraag=+$('rijen').value, sch=scherm(); loop.tekenG=indeling();
   // Bereik: hele groepen van zwarte toetsen, altijd inclusief de centrale C.
   let lo=Math.min(60,...noten.map(n=>n.m)), hi=Math.max(64,...noten.map(n=>n.m));
   while(![1,6].includes(lo%12)) lo--; while(![3,10].includes(hi%12)&&!(hi%12===11||hi%12===4)) hi++;
   if(!isZwart(hi)) hi--;
-  const GAP=5, NR=8, breedte=k=>(190-GAP*(k-1))/k, ruim=b=>(b-NR-2*Math.min(7,b*.08)-2)/(hi-lo+2);
-  // Grotere muziek in Bladmuziek: grotere noten en zo nodig minder rijen per blad.
-  let grens=Math.min(1.7,ruim(breedte(vraag)))*gr, kol=vraag; while(gr>1&&kol>1&&ruim(breedte(kol))<grens*.97) kol--; if(gr===1) grens=1.7; else if(kol===1&&gr>1.3) grens=Math.max(grens,Math.min(2.6,ruim(190))); // extra groot vult de breedte
-  const B=breedte(kol);
-  let STOK,U,RX,RY,DIK;
-  const maatvoering=b=>{STOK=Math.min(7,b*.08);U=Math.min(grens,ruim(b));RX=U*.97;RY=U*.78;DIK=f(Math.max(.4,Math.min(.75,U*.47)))};
-  maatvoering(B); const klein_=U<1.1&&kol>1;
-  const midden=10+(kol===1&&gr>1?Math.max(0,(B-NR-2*STOK-2*RX-(hi-lo+2)*U)/2-NR/2):0);
-  let TOP=36; const HOOG=238;
+  const GAP=5, breedte=k=>(190-GAP*(k-1))/k, ruim=b=>(b-NR-2*Math.min(7,b*.08)-2)/(hi-lo+2);
+  let NR=8, CIJFER=3.1, kol=vraag, B=breedte(kol), STOK,U,RX,RY,DIK, TOP=36, HOOG=238, W=210, H=297, midden=10, tussen=GAP, n, S, rijen;
+  const maatvoering=b=>{STOK=Math.min(7,b*.08);U=Math.min(1.7,ruim(b));RX=U*.97;RY=U*.78;DIK=f(Math.max(.4,Math.min(.75,U*.47)))};
+  maatvoering(B); const klein_=!sch&&U<1.1&&kol>1;
   // Automatisch aantal maten: snelste gangbare noten krijgen genoeg ruimte.
-  let n=Math.floor(+$('maten').value); if(n>0) n=Math.max(1,Math.round(n/gr));
-  let perKwart; {
-    const iv=[]; for(const h of 'RL'){const o=[...new Set(noten.filter(x=>x.h===h).map(x=>x.s))].sort((a,b)=>a-b); for(let i=1;i<o.length;i++) iv.push(o[i]-o[i-1])}
-    iv.sort((a,b)=>a-b); const klein=iv.length?Math.max(.06,iv[Math.floor(iv.length*.05)]):1;
-    perKwart=Math.min(18*gr,Math.max(6*gr,(2*RY+1.9)/klein));
-    const lang=[...maten].map(x=>x.len).sort((a,b)=>a-b)[maten.length>>1];
-    if(!(n>0)) n=Math.max(1,Math.min(32,Math.floor(HOOG/(perKwart*lang))));
-  }
+  const iv=[]; for(const h of 'RL'){const o=[...new Set(noten.filter(x=>x.h===h).map(x=>x.s))].sort((a,b)=>a-b); for(let i=1;i<o.length;i++) iv.push(o[i]-o[i-1])}
+  iv.sort((a,b)=>a-b); const klein=iv.length?Math.max(.06,iv[Math.floor(iv.length*.05)]):1, lang=[...maten].map(x=>x.len).sort((a,b)=>a-b)[maten.length>>1];
+  const perKwart=Math.min(18,Math.max(6,(2*RY+1.9)/klein)), duur=r=>r[r.length-1].t+r[r.length-1].len-r[0].t;
   // Een opmaat komt extra op de eerste rij.
-  const rijen=[]; for(let i=0;i<maten.length;){const k=n+(i===0&&maten[0].op?1:0);rijen.push(maten.slice(i,i+k));i+=k}
-  let S; const duur=r=>r[r.length-1].t+r[r.length-1].len-r[0].t, schaal=Math.min(30*gr,HOOG/Math.max(...rijen.map(duur)));
-  S=schaal; plek=[];
+  const verdeel=()=>{rijen=[];for(let i=0;i<maten.length;){const k=n+(i===0&&maten[0].op?1:0);rijen.push(maten.slice(i,i+k));i+=k}};
+  let tegel=null;
+  if(!sch){
+    n=Math.floor(+$('maten').value); if(!(n>0)) n=Math.max(1,Math.min(32,Math.floor(HOOG/(perKwart*lang))));
+    verdeel(); S=Math.min(30,HOOG/Math.max(...rijen.map(duur)));
+  }else for(let k=zelf()?+tegelijk:1;;k/=2){
+    // Past alles op minder bladen dan gevraagd, dan worden die bladen groter.
+    tegel=kiesTegel(k,hi-lo,maten[maten.length-1].nr,klein,lang); ({kol,n,NR,CIJFER,STOK,U,RX,RY,DIK,TOP,HOOG,W,H}=tegel); B=W/kol; tussen=0; midden=(B-tegel.br)/2;
+    verdeel(); S=Math.min(tegel.ruimte*1.9,HOOG/Math.max(...rijen.map(duur))); if(k===1||Math.ceil(rijen.length/kol)>=k) break;
+  }
+  loop.k=tegel?tegel.k:1; plek=[];
 
   const kop=(x,y,m,id)=>`<ellipse ${id!=null?`class="kop" data-id="${id}"`:''} cx="${f(x)}" cy="${f(y+(isZwart(m)?-1:1)*(RY+.1))}" rx="${f(RX)}" ry="${f(RY)}" fill="${isZwart(m)?'#000':'#fff'}" stroke="#000" stroke-width=".3"/>`;
   const stip=(x,y,m)=>`<circle cx="${f(x)}" cy="${f(y+(isZwart(m)?-1:1)*1.05)}" r=".55"/>`;
@@ -679,8 +702,8 @@ function teken(){
     let o='';
     for(let m=lo;m<=hi;m++) if(isZwart(m)) o+=lijn(X(m),TOP-3,X(m),bot+2,[6,8,10].includes(m%12)?.38:.18,m===61||m===63?'stroke-dasharray="1.4 1.1"':'');
     for(const b of r){
-      o+=lijn(xl,Y(b.t),xr,Y(b.t),.17)+(b.op?'':tekst(cx+NR-2.5,Y(b.t)+1.1,b.nr,3.1,'font-weight="700" text-anchor="end"'));
-      if(b.sig) o+=tekst(cx+NR-2.5,Y(b.t)+4.8,b.sig,2.8,'text-anchor="end"');
+      o+=lijn(xl,Y(b.t),xr,Y(b.t),.17)+(b.op?'':tekst(cx+NR-2.5,Y(b.t)+(sch?CIJFER*.355:1.1),b.nr,CIJFER,'font-weight="700" text-anchor="end"'));
+      if(b.sig) o+=tekst(cx+NR-2.5,Y(b.t)+(sch?CIJFER*1.55:4.8),b.sig,sch?CIJFER*.9:2.8,'text-anchor="end"');
       for(const x of b.tellen) o+=lijn(xl,Y(b.t+x),xr,Y(b.t+x),.15,'stroke-dasharray=".5 .7" stroke-opacity=".7"');
     }
     o+=lijn(xl,bot,xr,bot,isLaatste?.9:.17);
@@ -700,21 +723,26 @@ function teken(){
   };
 
   const titel=$('titel').value.trim(), sub=$('sub').value.trim(), aantal=Math.ceil(rijen.length/kol); let html='';
-  for(let p=0;p<aantal;p++){
-    let o=tekst(105,15,titel,p?4.8:6.5,'font-weight="700" text-anchor="middle"')+tekst(105,21.5,sub,3.4,'text-anchor="middle"');
-    for(let k=0;k<kol&&p*kol+k<rijen.length;k++) o+=tekenRij(rijen[p*kol+k],midden+k*(B+GAP),p*kol+k===rijen.length-1,p,210,297);
+  const Sv=S; for(let p=0;p<aantal;p++){
+    // Elk blad vult de hele hoogte, ook als elders een langere maat staat. Bij een enkele rij blijft de maat gelijk, zodat het volgende blad er precies overheen past.
+    if(sch&&(kol>1||loop.k>1)) S=Math.min(Sv*1.35,tegel.ruimte*1.9,HOOG/Math.max(...rijen.slice(p*kol,p*kol+kol).map(duur)));
+    let o=sch?'':tekst(105,15,titel,p?4.8:6.5,'font-weight="700" text-anchor="middle"')+tekst(105,21.5,sub,3.4,'text-anchor="middle"');
+    for(let k=0;k<kol&&p*kol+k<rijen.length;k++) o+=tekenRij(rijen[p*kol+k],midden+k*(B+tussen),p*kol+k===rijen.length-1,p,W,H);
     const y=286;
-    o+=lijn(13,y,20,y,.75)+kop(13,y,60)+tekst(22,y+1,'rechterhand, witte toets',2.8)
+    if(!sch) o+=lijn(13,y,20,y,.75)+kop(13,y,60)+tekst(22,y+1,'rechterhand, witte toets',2.8)
       +lijn(62,y,69,y,.75)+kop(69,y,61)+tekst(72.5,y+1,'linkerhand, zwarte toets',2.8)
       +stip(112,y-1.05,60)+tekst(114.5,y+1,'noot klinkt door',2.8)+stop(144,y-1.4)+tekst(147,y+1,'noot stopt',2.8)
       +tekst(200,y+1,`blad ${p+1} van ${aantal}`,2.8,'text-anchor="end"');
-    html+=`<div class="vel"><svg class="blad" viewBox="0 0 210 297" font-family="Arial,sans-serif" role="img" aria-label="Blad ${p+1}">${o}</svg></div>`;
+    html+=`<div class="vel"><svg class="blad" viewBox="0 0 ${sch?f(W)+" "+f(H):"210 297"}" font-family="Arial,sans-serif" role="img" aria-label="Blad ${p+1}">${o}</svg></div>`;
   }
   // Doorlopende weergave: het hele stuk in één lange rij. Past grotere muziek niet in de breedte, dan groeit de ruimte tussen de noten mee.
   loop.strook=altijd=>{
-    grens=1.7; maatvoering(190); TOP=8; const W=NR+2*STOK+RX*2+(hi-lo+2)*U+8, breed=W*1.3*96/25.4, ruimte=$('vlak').clientWidth;
-    const rek=inTheater()&&ruimte?grootte*Math.min(breed,ruimte)/Math.min(breed*grootte,ruimte):1; if(!altijd&&Math.abs(rek-loop.rek)<.01) return;
-    loop.rek=rek; S=perKwart*rek; plek=plek.filter(q=>!q.door); const H=TOP+(eind-maten[0].t)*S+8, lang=tekenRij(maten,2,true,-1,W,H);
+    NR=8; CIJFER=3.1; maatvoering(190); TOP=8; const ruimte=$('vlak').clientWidth, smal=NR+2*STOK+RX*2+8, naald=1.3*96/25.4;
+    // Is er breedte over, dan komen de noten iets verder uit elkaar te staan.
+    if(inTheater()&&ruimte) U=Math.max(U,Math.min(U*1.4,(ruimte/naald/grootte-smal)/(hi-lo+2)));
+    const W=smal+(hi-lo+2)*U, breed=W*naald;
+    const rek=inTheater()&&ruimte?grootte*Math.min(breed,ruimte)/Math.min(breed*grootte,ruimte):1; if(!altijd&&Math.abs(rek-loop.rek)<.01&&Math.abs(W-loop.strookW)<.1) return;
+    loop.rek=rek; loop.strookW=W; S=perKwart*rek; plek=plek.filter(q=>!q.door); const H=TOP+(eind-maten[0].t)*S+8, lang=tekenRij(maten,2,true,-1,W,H);
     if(!altijd) setTimeout(toonPassage); // de strook is opnieuw getekend
     $('strook').innerHTML=`<div class="vel" style="width:calc(${f(W*1.3)}mm*var(--g,1))"><svg viewBox="0 0 ${f(W)} ${f(H)}" font-family="Arial,sans-serif" role="img" aria-label="Doorlopende weergave">${lang}</svg></div>`;
   };
@@ -725,16 +753,18 @@ function teken(){
     const q=bp.filter(q=>q.vel===v).pop(), rij=maten.filter(m=>m.t>=q.t0-1e-6&&m.t<q.t1-1e-6);
     const i=kol>1?0:rij.findIndex(m=>q.top+(m.t-q.t0)*q.S>=q.top+HOOG*.45); if(i<0) continue;
     const m=rij[i], y=q.top+(m.t-q.t0)*q.S;
-    loop.helft[v]={t:m.t,rustig:Math.min(m.t+m.len,(m.t+q.t1)/2),b:kol>1?10+(kol-1)*(B+GAP)-GAP/2:210,h:kol>1?278:y-4};
+    loop.helft[v]={t:m.t,rustig:Math.min(m.t+m.len,(m.t+q.t1)/2),W,H,y0:sch?0:24,b:sch?(kol>1?(kol-1)*B:W):kol>1?10+(kol-1)*(B+GAP)-GAP/2:210,h:sch?(kol>1?H:y-3.5):kol>1?278:y-4};
   }
   loop.maten=maten; loop.eind=eind; loop.eindNoten=eindNoten; loop.beginNoten=beginNoten; if(!loop.aan&&loop.t<=loop.begin+1e-6) loop.t=0; loop.begin=maten[0].t; loop.t=Math.max(loop.begin,Math.min(loop.t,eind)); vulPassage();
-  $('bladen').innerHTML=html; toonPassage(); $('pdf').disabled=$('start').disabled=false; toonTempo(); plaatsLoper(); $('leegmelding').hidden=true; $('druk').disabled=false; $('herstel').disabled=!wissel.size;
+  $('bladen').innerHTML=html; if(tegel){const s=$('bladen').style;s.setProperty('--bw',tegel.pw+'px');s.setProperty('--bh',tegel.ph+'px');s.maxWidth=tegel.c*(tegel.pw+NAAD)+'px'}
+  $('ktitel').textContent=titel; $('ksub').textContent=sub; toonPassage(); $('pdf').disabled=$('start').disabled=false; toonTempo(); plaatsLoper(); $('leegmelding').hidden=true; $('druk').disabled=false; $('herstel').disabled=!wissel.size;
   document.title=titel||'Klavarskribo';
   const maatAantal=maten.length-(maten[0].op?1:0);
   $('info').textContent=`${maatAantal} maten op ${aantal} ${aantal===1?'blad':'bladen'}.`
     +($('raster').value==='auto'&&!raster.exact?' Let op: dit stuk is waarschijnlijk met de hand ingespeeld. Het ritme kan hier en daar afwijken.':'')
     +(klein_?' De noten zijn klein. Kies bij Bladindeling 1 rij per blad voor grotere noten.':'')
-    +(stuk.onvolledig?' Let op: het bestand is beschadigd; het einde van het stuk ontbreekt.':'')
+    +(stuk.onvolledig?' Let op: het bestand is beschadigd; het einde van het stuk ontbreekt.':stuk.schade?' Let op: het bestand lijkt beschadigd. Er kunnen noten ontbreken of verkeerd staan.':'')
+    +(maten.length>=5000?' Dit stuk is te lang; alleen de eerste 5000 maten zijn te zien.':'')
     +(loop.leeg?` ${loop.leeg} lege ${loop.leeg===1?'maat':'maten'} aan het begin weggelaten.`:'')
     +(stuk.slagwerk?' Het slagwerk uit dit bestand is weggelaten.':'')
     +(stuk.sig.length?'':' Het bestand noemt geen maatsoort; er is 4/4 gebruikt.');
@@ -743,8 +773,38 @@ function teken(){
   herplan();
 }
 
+/* ---------- Bladmuziek op het scherm: bladen in de vorm van het scherm ---------- */
+const NAAD=6; // ruimte tussen bladen, in beeldpunten
+// Hele bladen in beeld, in plaats van de doorlopende strook of de PDF-bladen?
+const scherm=()=>zelf()||inTheater()&&$('weergave').value==='bladen';
+// Verandert dit, dan moeten de bladen opnieuw worden ingedeeld.
+const indeling=()=>scherm()?[grootte,zelf()?tegelijk:1,$('vlak').clientWidth,$('vlak').clientHeight].join():'a4';
+// Notenkop in beeldpunten per stand: minstens en hoogstens.
+const KOPMAAT={'1':[11,15],'1.2':[15.5,17],'1.45':[18,24]};
+function kiesTegel(k,reik,laatsteNr,klein,lang){
+  const vw=Math.max(200,$('vlak').clientWidth), vh=Math.max(200,$('vlak').clientHeight), [m0,max]=KOPMAAT[grootte], min=k>1?m0*.84:m0; let best=null; // bij meer bladen tegelijk mag de noot iets kleiner
+  // Alle verhoudingen liggen vast; alleen de schaal (beeldpunten per eenheid) verschilt.
+  const U0=1.7, RX=U0*.97, RY=U0*.78, STOK=5.5, CIJFER=3.4, NR=String(laatsteNr).length*CIJFER*.56+3.2, vast=NR+2*STOK+2*RX+1.5;
+  for(let c=1;c<=k;c++){
+    if(k%c||grootte==='1'&&c!==(vw<vh?Math.min(k,2):k)) continue; const r=k/c, // gewoon naast elkaar, zoals in een boek; grotere noten mogen ook onder elkaar
+       pw=Math.floor((vw-NAAD*(c-1))/c), ph=Math.floor((vh-NAAD*(r-1))/r);
+    for(let kol=1;kol<=4;kol++){
+      const s=Math.min(pw/kol/(vast+(reik+1)*U0),max/(2*RX)), kop=2*RX*s, W=pw/s, H=ph/s;
+      // Blijft er breedte over, dan komen de noten iets verder uit elkaar te staan.
+      const U=Math.min(U0*1.4,(W/kol-vast)/(reik+1)), TOP=26/s+3.5, HOOG=H-TOP-4;
+      // Kan de noot niet breder, zoals op een telefoon, dan groeit de ruimte tussen de noten in de hoogte.
+      const ruimte=Math.min(18,Math.max(6,(2*RY+1.5)/klein))*Math.max(1,Math.min(1.5,min/kop)), x=HOOG/(ruimte*lang);
+      let n=Math.max(1,Math.min(32,Math.floor(x))); if(n<32&&x/(n+1)>=.76) n++; // een maat extra als de noten elkaar niet raken
+      const past=x>=.76, goed=kop>=min&&past, vol=n*kol*k, punt=Math.min(1,kop/min)*Math.min(1,x/.76), tel={k,c,pw,ph,kol,n,NR,CIJFER,STOK,U,RX,RY,DIK:f(.75),TOP,HOOG,W,H,ruimte,br:vast+(reik+1)*U,goed,vol,punt,kop};
+      if(!best||(goed!==best.goed?goed:goed?vol>best.vol||vol===best.vol&&(n>best.n||n===best.n&&kop>best.kop+.01):punt>best.punt+.001)) best=tel;
+    }
+  }
+  return best;
+}
+
 /* ---------- PDF schrijven, rechtstreeks uit de getekende bladen ---------- */
 function maakPdf(){
+  if(loop.tekenG!=='a4') return null; // alleen de gewone bladen zijn A4
   const K=72/25.4, tab=new Map(), dec=new TextDecoder('windows-1252'); let mist=false;
   for(let i=32;i<256;i++) tab.set(dec.decode(new Uint8Array([i])),i);
   const code=t=>[...t.normalize('NFC')].map(c=>tab.get(c)??tab.get(c.normalize('NFD')[0])??(mist=true,63));
@@ -794,14 +854,15 @@ let gezien=false; // melding over veel partijen al beantwoord bij dit stuk
 let grootte='1', geluidAan='RL'; // grootte geldt voor alle stukken
 let wijze=null; // 'zelf' of 'mee'; de laatste keuze wordt onthouden
 const zelf=()=>inTheater()&&document.body.classList.contains('zelf');
-// Automatisch: meespelen als doorlopende strook; zelf spelen staand per blad, liggend of met grotere noten doorlopend. Buiten het theater altijd de bladen, zoals in de PDF.
-// Hoeveel bladen Bladmuziek tegelijk toont; nooit meer dan het stuk heeft.
-let tegelijk='1'; const samen=()=>zelf()?Math.max(1,Math.min(+tegelijk,$('bladen').children.length)):1;
+// Automatisch: meespelen als doorlopende strook; bij Bladmuziek hele bladen in de vorm van het scherm. Buiten het theater altijd de bladen, zoals in de PDF.
+// Hoeveel bladen Bladmuziek tegelijk toont; loop.k is het aantal dat echt past bij dit stuk.
+let tegelijk='1'; const samen=()=>zelf()?loop.k||1:1;
 // Andere grootte of andere weergave: bladen opnieuw indelen. De PDF houdt altijd de gewone indeling.
-function pasBlad(){if(stuk&&plek.length&&loop.tekenG!==(zelf()?+grootte:1))teken()}
+function pasBlad(){if(stuk&&plek.length&&loop.tekenG!==indeling())teken()}
 // Elk blad heeft een vaste plaats in beeld. Is zij op het volgende blad, dan maakt het uitgespeelde blad plaats voor een nieuw.
 function toonBladen(p){
-  const k=samen(), l=$('bladen').children, n=l.length; if(k<2) return;
+  const k=samen(), l=$('bladen').children, n=l.length; if(p.door||!scherm()) return;
+  if(k<2){for(let q=0;q<n;q++){l[q].classList.toggle('inb',q===p.vel);l[q].classList.remove('straks')}return}
   const plaats=p.vel%k, mee=$('vooruit').value==='ja', m=loop.maten.find(m=>m.t>=p.t0-1e-6), net=mic.aan&&m&&loop.t<p.t0+m.len&&plek.find(q=>!q.door&&q.vel===p.vel)===p, zien=new Map();
   for(let s=0;s<k;s++){
     let q=mee?p.vel+(s-plaats+k)%k:p.vel-plaats+s;
@@ -816,14 +877,7 @@ function toonBladen(p){
 function toonWeergave(){
   const b=document.body.classList, v=$('vlak'), w=$('weergave').value;
   b.toggle('staand',isStaand()); b.toggle('door',inTheater()&&!zelf()&&w!=='bladen');
-  if(inTheater()){
-    const hoog=(v.clientHeight-8)*210/297, breed=v.clientWidth-8;
-    // Meerdere bladen tegelijk: kies de verdeling waarbij ze zo groot mogelijk zijn.
-    const k=samen(); b.toggle('multi',k>1); if(k>1){
-      let best=0, kolom=1; for(let c=1;c<=k;c++){const br=Math.min(v.clientWidth/c,v.clientHeight/Math.ceil(k/c)*210/297)-8;if(br>best+1){best=br;kolom=c}}
-      document.body.style.setProperty('--blad',Math.floor(best)+'px'); $('bladen').style.maxWidth=kolom*(Math.floor(best)+8)+4+'px';
-    }else{$('bladen').style.maxWidth='';document.body.style.setProperty('--blad',Math.floor(isStaand()||zelf()?Math.min(breed,hoog):Math.min(breed,900))+'px')}
-  }
+  b.toggle('multi',scherm()); if(scherm()) pasBlad();
   if(plek.length&&b.contains('door')) loop.strook();
   plaatsLoper(); scrol(1);
 }
@@ -946,11 +1000,11 @@ function toonVooruit(p){
   const nu=h&&loop.t>=(zelf()&&!mic.aan?h.t:Math.min(h.rustig,p.t1-1e-3))-1e-6; let d=$('vooruit_');
   if(!nu){if(d)d.remove();return} if(d&&d.parentNode===vel) return;
   if(d) d.remove(); d=document.createElement('div'); d.id='vooruit_'; d.setAttribute('aria-hidden','true');
-  const TOPY=24, g=$('bladen').children[p.vel+1].querySelector('svg').cloneNode(true), l=document.createElement('b');
+  const TOPY=h.y0, g=$('bladen').children[p.vel+1].querySelector('svg').cloneNode(true), l=document.createElement('b');
   g.removeAttribute('class'); g.removeAttribute('role'); g.removeAttribute('aria-label'); for(const k of g.querySelectorAll('.kop')) k.removeAttribute('class');
   l.textContent='Volgend blad'; d.append(g,l); vel.append(d);
-  Object.assign(d.style,{left:0,top:TOPY/297*100+'%',width:h.b/210*100+'%',height:(h.h-TOPY)/297*100+'%'});
-  Object.assign(g.style,{left:0,top:-TOPY/(h.h-TOPY)*100+'%',width:210/h.b*100+'%',height:297/(h.h-TOPY)*100+'%'});
+  Object.assign(d.style,{left:0,top:TOPY/h.H*100+'%',width:h.b/h.W*100+'%',height:(h.h-TOPY)/h.H*100+'%'});
+  Object.assign(g.style,{left:0,top:-TOPY/(h.h-TOPY)*100+'%',width:h.W/h.b*100+'%',height:h.H/(h.h-TOPY)*100+'%'});
 }
 function plaatsLoper(){
   const p=huidig(); if(!p) return;
@@ -968,10 +1022,7 @@ function scrol(deel){
   const l=$('loper'), v=$('vlak'); if(!l||!l.offsetParent) return;
   const y=l.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop;
   const b=document.body.classList;
-  if(inTheater()&&(b.contains('staand')||zelf())&&!b.contains('door')){ // omslaan per blad
-    if(samen()>1){v.scrollTop=0;loop.blad=null;loop.y=null;return}
-    const top=l.parentNode.offsetTop-4; if(loop.blad!==l.parentNode||deel===1){v.scrollTop=top;loop.blad=l.parentNode} loop.y=null; return;
-  }
+  if(scherm()){v.scrollTop=0;loop.y=null;return} // hele bladen staan stil
   const doel=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,y-(zelf()&&!mic.aan?14:v.clientHeight*(b.contains('door')?.25:.33))));
   if(inTheater()&&b.contains('door')&&!mic.aan) deel=1;
   if(loop.y===null||Math.abs(loop.y-v.scrollTop)>2) loop.y=v.scrollTop;
@@ -983,7 +1034,7 @@ function toonPlaats(){
   const p=huidig(); if(!p) return; const n=$('bladen').children.length, k=samen(), zien=[...$('bladen').children].map((e,i)=>e.classList.contains('inb')?i:-1).filter(i=>i>=0);
   const a=k>1?Math.min(...zien):p.vel, b=k>1?Math.max(...zien):p.vel, rol=$('vooruit').value==='ja';
   $('plaats').textContent=b>a?`blad ${a+1}–${b+1} van ${n}`:`blad ${a+1} van ${n}`;
-  $('vorige').disabled=k>1?(rol?p.vel===0:a===0):p.vel===0&&!$('vooruit_'); loop.klaar=$('volgende').disabled=b===n-1&&(k<2||!rol||p.vel+k>=n);
+  $('vorige').disabled=k>1?(rol?p.vel===0:a===0):p.vel===0&&!$('vooruit_'); $('volgende').disabled=b===n-1&&(k<2||!rol||p.vel+k>=n);
 }
 function blader(richting){
   if(!zelf()||!plek.length) return; if(!mic.aan) document.body.classList.remove('balk'); const k=samen(), rol=$('vooruit').value==='ja', st=[];
@@ -999,9 +1050,9 @@ function blader(richting){
 function zetWijze(w){
   rolStop(); if(loop.aan) stopSpelen(); micStop(true);
   document.body.classList.remove('balk');
-  if(w==='zelf') $('knoppen').insertBefore($('micKnop'),$('vorige')); else $('boven').prepend($('micKnop')); wijze=w; schrijf('wijze',w); loop.klaar=false;
+  if(w==='zelf') $('knoppen').insertBefore($('micKnop'),$('vorige')); else $('boven').prepend($('micKnop')); wijze=w; schrijf('wijze',w);
   document.body.classList.toggle('zelf',w==='zelf'); $('wijze').lastElementChild.textContent=w==='zelf'?'Pianorol':'Bladmuziek'; $('wijze').querySelector('use').setAttribute('href',w==='zelf'?'#i-rol':'#i-boek');
-  slot(w==='zelf'); zetKnop(); pasBlad(); toonWeergave(); micWil();
+  slot(w==='zelf'); zetKnop(); toonWeergave(); micWil();
 }
 
 /* ---------- Meeluisteren: volgt waar zij is, door het geluid met de verwachte noten te vergelijken ---------- */
@@ -1224,7 +1275,7 @@ function uitTheater(){
 }
 function sluitTheater(){
   micStop(true); opnameStil(); micMeld('');
-  document.body.classList.remove('vol','paneel','rust','zelf','balk','multi'); $('bladen').style.maxWidth=''; pasBlad(); if($('vooruit_'))$('vooruit_').remove(); stopLuister(); stopSpelen(); toonWeergave();
+  document.body.classList.remove('vol','paneel','rust','zelf','balk','multi'); $('bladen').style.maxWidth=''; if($('vooruit_'))$('vooruit_').remove(); pasBlad(); if($('vooruit_'))$('vooruit_').remove(); stopLuister(); stopSpelen(); toonWeergave();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function paneel(open){stopLuister();document.body.classList.toggle('paneel',open);wakker();toonWeergave();if(open)document.querySelector('aside').scrollTop=0;(open?$('klaar'):$('instel')).focus({preventScroll:true})}
@@ -1249,7 +1300,7 @@ async function startPauze(){
     let i=loop.maten.findIndex(m=>loop.t<m.t+m.len-1e-6); if(loop.maten[i].op&&loop.maten[i+1]) i++;
     const m=loop.maten[i]; const n=+$('aftelmaten').value; loop.per=m.tellen.length+1; loop.tellen=loop.per*n; loop.tel=m.len/loop.per; loop.voor=m.len*n; loop.tikNr=0;
   }
-  loop.aan=true; loop.klaar=false; loop.gepland=loop.t; loop.ronde=null; loop.y=null; knopTekst('Pauze'); clearTimeout(rustKlok); rustKlok=setTimeout(()=>{if(loop.aan)document.body.classList.add('rust')},500); slot(true);
+  loop.aan=true; loop.gepland=loop.t; loop.ronde=null; loop.y=null; knopTekst('Pauze'); clearTimeout(rustKlok); rustKlok=setTimeout(()=>{if(loop.aan)document.body.classList.add('rust')},500); slot(true);
   toonWeergave();
   const beurt=loop.beurt=(loop.beurt||0)+1; await wekAudio();
   if(!loop.aan||beurt!==loop.beurt) return; // intussen gepauzeerd
@@ -1266,7 +1317,7 @@ function laatLos(){
 }
 function schuif(px){
   const p=huidig(); if(!p) return false; const vel=p.door?$('strook').firstElementChild:$('bladen').children[p.vel], oud=loop.t;
-  loop.t=Math.max(loop.begin,Math.min(loop.eind-.01,loop.t-px/(p.S/p.H*vel.offsetHeight))); loop.voor=0; loop.klaar=false;
+  loop.t=Math.max(loop.begin,Math.min(loop.eind-.01,loop.t-px/(p.S/p.H*vel.offsetHeight))); loop.voor=0;
   plaatsLoper(); scrol(1); return loop.t!==oud;
 }
 function veegKlaar(){greep.rol=0;if(!loop.aan)zetKnop();toonTempo();straks();laatLos()}
@@ -1309,15 +1360,15 @@ function kiesPlek(e){
   return null;
 }
 function zetBalk(m){
-  rolStop(); stilte(); loop.t=loop.gepland=m.t; loop.ronde=null; loop.voor=0; loop.klaar=false; document.body.classList.add('balk');
+  rolStop(); stilte(); loop.t=loop.gepland=m.t; loop.ronde=null; loop.voor=0; document.body.classList.add('balk');
   if(!zelf()) zetKnop(); toonTempo(); plaatsLoper(); scrol(1); straks();
 }
 
 /* ---------- Instellingen per stuk ---------- */
 const VELDEN=['titel','sub','split','rijen','maten','raster','stop','opmaat','snel','geluid','weergave','vooruit','aftelmaten','leeg','speelt'], STANDAARD={};
-// Begin van de maat waar zij was; aan het einde van het stuk weer vooraan.
+// Begin van de maat waar zij was, ook op het laatste blad; pas na de laatste noot weer vooraan.
 function plaatsNu(){
-  if(loop.klaar||loop.t>=loop.eind-1e-6) return null;
+  if(loop.t>=loop.eind-.02) return null;
   const m=[...loop.maten].reverse().find(m=>m.t<=loop.t+1e-6); return m&&m.t>loop.begin?{t:m.t,nr:m.nr}:null;
 }
 const schonePas=p=>p&&p.van>=0&&p.tot>p.van?{van:+p.van,tot:+p.tot}:null;
@@ -1370,12 +1421,24 @@ const OPSLAG='Let op: de laatste wijziging kon niet worden bewaard. Misschien is
 const opslag=goed=>{$('opslagfout').textContent=goed?'':OPSLAG;return goed};
 const kaal=n=>n.replace(/\.(midi?|kar)$/i,'').replace(/_/g,' ').trim()||'Zonder naam';
 const zelfde=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
+// Vraag vooraf of een beschadigd of uitzonderlijk lang bestand toch in de lijst moet.
+function vraagTwijfel(l){
+  const d=$('twijfel'), stuk_=l.some(x=>x.stuk), een=l.length===1;
+  $('tk').textContent=stuk_?(een?'Dit bestand lijkt beschadigd':'Deze bestanden lijken beschadigd'):(een?'Dit stuk is heel lang':'Deze stukken zijn heel lang');
+  $('tUitleg').textContent=stuk_?'Er kunnen noten ontbreken of verkeerd staan. Een ander bestand van hetzelfde stuk werkt waarschijnlijk beter.':'Het openen kan even duren. Controleer of dit het goede stuk is.';
+  $('tNamen').textContent=l.map(x=>x.naam).join(', '); d.returnValue='';
+  return new Promise(ok=>{d.onclose=()=>ok(d.returnValue==='ja');d.showModal()});
+}
 async function voegToe(files){
-  const nieuw=[], dubbel=[], fout=[], vol=[]; let laatste=null;
+  const nieuw=[], dubbel=[], fout=[], vol=[], terug=[], niet=[], twijfel=new Map(); let laatste=null;
+  for(const f of files) try{const m=leesMidi(await f.arrayBuffer()), stuk_=m.onvolledig||m.schade;if(stuk_||m.lang)twijfel.set(f,{naam:kaal(f.name),stuk:stuk_})}catch{}
+  const mag=!twijfel.size||await vraagTwijfel([...twijfel.values()]);
   for(const f of files){
     try{
+      if(!mag&&twijfel.has(f)){niet.push(kaal(f.name));continue}
       const data=await f.arrayBuffer(); leesMidi(data);
       const al=stukken.find(x=>zelfde(x.data,data)); if(al){dubbel.push(al.naam);laatste=al.id;continue}
+      const weg=prullen.find(x=>zelfde(x.data,data)); if(weg){if(await herleef(weg)){terug.push(weg.naam);laatste=weg.id}else vol.push(weg.naam);continue}
       const x={naam:kaal(f.name),data,toegevoegd:Date.now(),gespeeld:0,ster:false,map:'',inst:null};
       try{x.id=await zet(x)}catch{vol.push(x.naam);continue}
       stukken.push(x); nieuw.push(x.naam); laatste=x.id;
@@ -1383,9 +1446,11 @@ async function voegToe(files){
   }
   const z=[]; if(nieuw.length) z.push(nieuw.length===1?`"${nieuw[0]}" is toegevoegd.`:nieuw.length+' stukken toegevoegd.');
   if(dubbel.length) z.push(dubbel.length===1?`"${dubbel[0]}" stond al in de lijst.`:dubbel.length+' stukken stonden al in de lijst.');
+  if(terug.length) z.push((terug.length===1?`"${terug[0]}" stond bij Onlangs verwijderd en staat`:terug.length+' stukken stonden bij Onlangs verwijderd en staan')+' weer in de lijst, met uw eigen instellingen.');
+  if(niet.length) z.push('Niet toegevoegd: '+niet.join(', ')+'.');
   if(fout.length) z.push('Niet toegevoegd, dit is geen bruikbaar muziekbestand (.mid): '+fout.join(', ')+'.');
   if(vol.length) z.push('Niet bewaard, waarschijnlijk is de opslag van het apparaat vol: '+vol.join(', ')+'.');
-  meld(z.join(' '),files.length===1&&dubbel.length?laatste:null); if(nieuw.length||dubbel.length){filter='alles';$('zoek').value=''} toonLijst();
+  meld(z.join(' '),files.length===1&&dubbel.length?laatste:null); if(nieuw.length||dubbel.length||terug.length){filter='alles';$('zoek').value=''} toonLijst();
   toonKopie();
   if(nieuw.length&&navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   return laatste;
@@ -1405,11 +1470,17 @@ function toonLijst(){
   $('filters').innerHTML=stukken.length?keuzes.map(([k,t])=>`<button data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(t)}</button>`).join('')+(mappen.length?'<button id="mapBeheer" aria-haspopup="dialog">Mappen beheren</button>':''):'';
   $('zoek').hidden=!stukken.length; $('aantal').textContent=stukken.length?stukken.length+(stukken.length===1?' stuk':' stukken'):'Klavarskribo op uw tablet'; $('hulp').hidden=stukken.length>0;
   const z=$('zoek').hidden?'':$('zoek').value.trim().toLowerCase();
-  const rij=stukken.filter(x=>(filter==='ster'?x.ster:filter==='laatst'?x.gespeeld:filter.startsWith('map:')?mappenVan(x).includes(filter.slice(4)):true)&&(!z||(x.naam+' '+mappenVan(x).join(' ')).toLowerCase().includes(z)))
+  const past=x=>!z||(x.naam+' '+mappenVan(x).join(' ')).toLowerCase().includes(z);
+  const rij=stukken.filter(x=>(filter==='ster'?x.ster:filter==='laatst'?x.gespeeld:filter.startsWith('map:')?mappenVan(x).includes(filter.slice(4)):true)&&past(x))
     .sort((a,b)=>filter==='laatst'?b.gespeeld-a.gespeeld:a.naam.localeCompare(b.naam,'nl',{numeric:true}));
   $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="open">${esc(x.naam)}${onder(x)}</button>
     <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="pdf" aria-label="PDF en afdrukken: ${esc(x.naam)}">${ic('pdf')}<span>PDF</span></button><button class="meer" aria-label="Naam of mappen aanpassen: ${esc(x.naam)}">${ic('wijzig')}<span>Wijzig</span></button></li>`).join('')
-    ||(stukken.length?`<li><p style="padding:0 16px">${z?'Niets gevonden.':filter==='ster'?'Nog geen favorieten. Tik op de ster naast een stuk.':'Nog niets gespeeld.'}</p></li>`:'');
+    ||(stukken.length?`<li><p style="padding:0 16px">${z&&filter!=='alles'&&stukken.some(past)?elders(stukken.filter(past)):z?'Niets gevonden.':filter==='ster'?'Nog geen favorieten. Tik op de ster naast een stuk.':'Nog niets gespeeld.'}</p></li>`:'');
+}
+// Het stuk bestaat wel, maar valt buiten de gekozen knop boven de lijst.
+function elders(l){
+  const waar=filter==='ster'?'Favorieten':filter==='laatst'?'Laatst gespeeld':filter.slice(4);
+  return `Niets gevonden bij ${esc(waar)}. ${l.length===1?`"${esc(l[0].naam)}" staat`:l.length+' stukken staan'} wel in uw lijst.</p><button class="overal">Zoek in al mijn muziek</button><p hidden>`;
 }
 async function openStuk(id,theater){
   await bewaarInst(); const x=stukken.find(x=>x.id===id); if(!x) return;
@@ -1430,6 +1501,7 @@ addEventListener('pagehide',bewaarInst);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bewaarInst()});
 $('stukken').addEventListener('click',async e=>{
   const b=e.target.closest('button'), li=e.target.closest('li'); if(!b||!li) return;
+  if(b.className==='overal'){filter='alles';toonLijst();$('zoek').focus();return}
   const id=+li.dataset.id, x=stukken.find(x=>x.id===id);
   if(b.className==='open') openStuk(id,true); else if(b.className==='pdf') openStuk(id,false);
   else if(b.className==='ster'){x.ster=!x.ster;await wijzig(id,{ster:x.ster});toonLijst();const n=document.querySelector(`#stukken [data-id="${id}"] .ster`);if(n)n.focus()}
@@ -1473,6 +1545,9 @@ $('beheerLijst').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.mat
 $('beheerKlaar').addEventListener('click',()=>$('beheer').close());
 // Onlangs verwijderd: 30 dagen terug te halen.
 let prullen=[];
+async function herleef(x){
+  if(!await wijzig(x.id,{weg:0})) return false; x.weg=0; prullen=prullen.filter(y=>y.id!==x.id); stukken.push(x); return true;
+}
 function toonPrul(){
   prullen.sort((a,b)=>b.weg-a.weg); $('prulKnop').hidden=!prullen.length; $('prulKnop').textContent=`Onlangs verwijderd (${prullen.length})`;
   $('prulLijst').innerHTML=prullen.map(x=>{const n=Math.max(1,30-Math.floor((Date.now()-x.weg)/864e5));return `<li data-id="${x.id}"><span>${esc(x.naam)}<small>Nog ${n} ${n===1?'dag':'dagen'}</small></span><button class="haal" aria-label="${esc(x.naam)} terugzetten">Terugzetten</button><button class="rood" aria-label="${esc(x.naam)} voorgoed verwijderen">Verwijderen</button></li>`}).join('')||'<li><p class="info">Er staat niets meer in.</p></li>';
@@ -1481,7 +1556,11 @@ $('prulKnop').addEventListener('click',()=>{toonPrul();$('prul').showModal()});
 $('prulKlaar').addEventListener('click',()=>$('prul').close());
 $('prulLijst').addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b) return; const id=+b.closest('li').dataset.id, x=prullen.find(x=>x.id===id); if(!x) return;
-  if(b.className==='haal'){if(!await wijzig(id,{weg:0}))return;x.weg=0;stukken.push(x);filter='alles';$('zoek').value='';meld(`"${x.naam}" staat weer in de lijst.`)}
+  if(b.className==='haal'){
+    const al=stukken.find(y=>zelfde(y.data,x.data)); filter='alles'; $('zoek').value='';
+    if(al){meld(`"${al.naam}" staat al in de lijst. Het verwijderde exemplaar blijft bij Onlangs verwijderd.`,al.id);$('prul').close();toonLijst();$('lijst').scrollTop=0;return}
+    if(!await herleef(x))return; meld(`"${x.naam}" staat weer in de lijst.`);
+  }
   else if(!b.dataset.zeker){b.dataset.zeker='1';b.textContent='Voorgoed? Tik nogmaals';return}
   else try{await haalWeg(id)}catch{opslag(false);return}
   prullen=prullen.filter(y=>y.id!==id); toonPrul(); toonLijst();
@@ -1522,7 +1601,7 @@ $('vLijst').addEventListener('click',async e=>{
   b.disabled=true; t.textContent='Bezig met ophalen…';
   try{
     const data=await (await haal(li.dataset.u)).arrayBuffer(), id=await voegToe([new File([data],li.dataset.n)]);
-    t.textContent=id?'Staat in uw lijst.':$('melding').textContent.startsWith('Niet bewaard')?'Niet bewaard. Misschien is de opslag vol.':'Dit bestand werkt niet. Kies een ander.';
+    t.textContent=id?'Staat in uw lijst.':$('melding').textContent.startsWith('Niet toegevoegd: ')?'Niet toegevoegd. Kies een ander.':$('melding').textContent.startsWith('Niet bewaard')?'Niet bewaard. Misschien is de opslag vol.':'Dit bestand werkt niet. Kies een ander.';
     if(id){li.dataset.id=id;b.textContent='Spelen';b.classList.add('speel')}else{b.hidden=true;meld('')}
   }catch{t.textContent='Ophalen lukte niet. '+(navigator.onLine?'Probeer het opnieuw.':'Er is geen internet.')}
   b.disabled=false;
@@ -1547,7 +1626,7 @@ const GIDS=[
  {k:'Instellingen',p:()=>`<span>${icoon('instel')}Instellingen</span><span>Normaal</span><span class="r">Groot</span><span>Extra groot</span>`,
   t:['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Bij <b>Grootte van de muziek</b> maakt u de noten groter. Bij Bladmuziek past er dan minder op een blad.','Bij Pianorol kiest u ook het tempo, het geluid en het aftellen.','Tik op <b>Klaar</b> als u klaar bent.']},
  {k:'PDF en afdrukken',p:()=>'<span class="d">Opslaan als PDF</span><span>Afdrukken</span>',
-  t:['Tik in de lijst op <b>PDF</b> naast het stuk.','Kies <b>Opslaan als PDF</b> of <b>Afdrukken</b>.','Onder <b>Titel en bladindeling</b> past u de titel en het aantal rijen aan.']},
+  t:['Tik in de lijst op <b>PDF</b> naast het stuk.','Kies <b>Opslaan als PDF</b> of <b>Afdrukken</b>.','Onder <b>Titel en bladindeling</b> past u de titel en het aantal rijen aan. Op het scherm heeft Bladmuziek een eigen indeling, die het hele scherm vult.']},
  {k:'Nieuwe muziek zoeken',p:()=>'<span>Nieuwe muziek zoeken</span><span class="d">Toevoegen</span>',
   t:['Tik bij Mijn muziek op <b>Nieuwe muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
  {k:'De app laten meeluisteren',p:()=>`<span class="g">${icoon('micKnop')}Luistert</span><span>${icoon('volgende')}Volgende</span>`,
@@ -1559,7 +1638,7 @@ const GIDS=[
  {k:'Muziek ordenen',p:()=>'<span class="r">★ Favorieten</span><span>Wijzig</span>',
   t:['Tik op de <b>ster</b> om een stuk favoriet te maken.','Met <b>Wijzig</b> past u de naam aan en kiest u een of meer mappen, bijvoorbeeld Kerst.','Met de knoppen boven de lijst ziet u alleen de favorieten of één map. Bij <b>Mappen beheren</b> kunt u mappen hernoemen of verwijderen.','Een stuk weghalen kan ook bij <b>Wijzig</b>. Het blijft nog 30 dagen staan bij <b>Onlangs verwijderd</b>, onder de lijst.']},
  {k:'Reservekopie',p:()=>'<span>Reservekopie maken</span>',
-  t:['Uw muziek staat alleen op dit apparaat. Maak daarom af en toe een reservekopie.','Tik onder de lijst op <b>Reservekopie maken</b> en bewaar het bestand op een veilige plek.','Met <b>Reservekopie terugzetten</b> haalt u de muziek terug, ook op een andere tablet.']},
+  t:['Uw muziek staat alleen op dit apparaat. Maak daarom af en toe een reservekopie.','Tik onder de lijst op <b>Reservekopie maken</b> en bewaar het bestand op een veilige plek.','Kijk daarna of het bestand bij <b>Downloads</b> staat.','Met <b>Reservekopie terugzetten</b> haalt u de muziek terug, ook op een andere tablet. Stukken die al in de lijst staan, veranderen niet.']},
  {k:'Werkt er iets niet?',h:`<dl><dt>Ik hoor niets</dt><dd>Zet het geluid van de tablet harder. Kijk ook of u bij Pianorol bent en of <b>Geluid</b> bij Instellingen op Aan staat.</dd>
   <dt>De knoppen zijn weg</dt><dd>Tijdens het spelen verdwijnen ze naar de achtergrond. Tik op het blad en ze komen weer tevoorschijn.</dd>
   <dt>Een bestand wordt niet toegevoegd</dt><dd>Alleen muziekbestanden met <b>.mid</b>, <b>.midi</b> of <b>.kar</b> werken. Een PDF of foto werkt niet.</dd>
@@ -1569,9 +1648,9 @@ const RONDE=6; let gidsNr=-1, gidsRonde=false; // -1 = overzicht
 function toonGids(i,ronde){
   gidsNr=i; gidsRonde=ronde; const g=GIDS[i];
   $('gk').textContent=g?g.k:'Hulp';
-  $('gInhoud').innerHTML=!g?`<button class="rondleiding" data-stap="0">Rondleiding starten</button><div class="ond">${GIDS.map((x,n)=>`<button data-ond="${n}">${x.k}</button>`).join('')}</div>`
+  $('gInhoud').innerHTML=!g?`<div class="hversie"><b>Versie ${VERSIE}</b><span role="status"></span><button class="licht" data-versie="1"></button></div><button class="rondleiding" data-stap="0">Rondleiding starten</button><div class="ond">${GIDS.map((x,n)=>`<button data-ond="${n}">${x.k}</button>`).join('')}</div>`
     :g.h||`<div class="prent" aria-hidden="true">${g.p()}</div><ol>${g.t.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  $('gVoet').hidden=!g; $('gInhoud').scrollTop=0;
+  if(!g) toonVersie(); $('gVoet').hidden=!g; $('gInhoud').scrollTop=0;
   $('gTerug').textContent=ronde&&i>0?'Vorige':'Alle onderwerpen';
   $('gStap').textContent=ronde?`Stap ${i+1} van ${RONDE}`:'';
   $('gVerder').hidden=!ronde; $('gVerder').textContent=i===RONDE-1?'Klaar':'Volgende';
@@ -1583,7 +1662,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.stap) toonGids(0,true); else toonGids(-1,false);
   if(!$('gids').open) $('gids').showModal(); $('gk').focus({preventScroll:true});
 });
-$('gInhoud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stap)toonGids(0,true);else if(b.dataset.ond)toonGids(+b.dataset.ond,false)});
+$('gInhoud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.versie){$(nieuweVersie?'vernieuw':'controleer').click();return}if(b.dataset.stap)toonGids(0,true);else if(b.dataset.ond)toonGids(+b.dataset.ond,false)});
 $('gSluit').addEventListener('click',()=>$('gids').close());
 $('gTerug').addEventListener('click',()=>gidsRonde&&gidsNr>0?toonGids(gidsNr-1,true):toonGids(-1,false));
 $('gVerder').addEventListener('click',()=>gidsNr<RONDE-1?toonGids(gidsNr+1,true):$('gids').close());
@@ -1598,10 +1677,11 @@ const naar64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=81
 const van64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
 function toonKopie(){
   const d=+lees('kopie'); $('kopieMaak').disabled=!stukken.length;
-  $('kopieInfo').textContent=d?'Laatste reservekopie: '+new Date(d).toLocaleDateString('nl',{day:'numeric',month:'long',year:'numeric'})+'. Bewaar het bestand ook op een ander apparaat.':'Er is nog geen reservekopie gemaakt.';
+  $('kopieInfo').textContent=d?'Laatste keer gemaakt: '+new Date(d).toLocaleDateString('nl',{day:'numeric',month:'long',year:'numeric'})+'. Controleer of het bestand bij Downloads staat en bewaar het ook op een ander apparaat.':'Er is nog geen reservekopie gemaakt.';
 }
+const VOORKEUR=['grootte','bladen','wijze','volume']; // gelden voor alle stukken
 async function maakKopie(){
-  await bewaarInst(); const deel=['{"soort":"klavarskribo-reservekopie","versie":1,"datum":'+JSON.stringify(new Date().toISOString())+',"stukken":['];
+  await bewaarInst(); const deel=['{"soort":"klavarskribo-reservekopie","versie":1,"datum":'+JSON.stringify(new Date().toISOString())+',"voorkeuren":'+JSON.stringify(Object.fromEntries(VOORKEUR.map(k=>[k,lees(k)]).filter(x=>x[1]!==null)))+',"stukken":['];
   stukken.forEach((x,i)=>{const {id,data,weg,...rest}=x;deel.push((i?',':'')+JSON.stringify({...rest,data:naar64(data)}))});
   deel.push(']}'); return new Blob(deel,{type:'application/json'});
 }
@@ -1614,11 +1694,12 @@ function schoneInst(o){
 async function zetKopieTerug(file){
   let k; try{k=JSON.parse(await file.text())}catch{}
   if(!k||k.soort!=='klavarskribo-reservekopie'||!Array.isArray(k.stukken)){meld('Dit is geen reservekopie van Klavarskribo. Er is niets gewijzigd.');return}
-  let al=0, stuk_=0; const nieuw=[];
+  let al=0, stuk_=0, terug=0; const nieuw=[], leeg=!stukken.length;
   for(const y of k.stukken){
     try{
       const data=van64(y.data); leesMidi(data);
       if(stukken.some(x=>zelfde(x.data,data))||nieuw.some(x=>zelfde(x.data,data))){al++;continue}
+      const weg=prullen.find(x=>zelfde(x.data,data)); if(weg){if(await herleef(weg))terug++;continue}
       nieuw.push({naam:String(y.naam||'Zonder naam'),data,toegevoegd:+y.toegevoegd||Date.now(),gespeeld:+y.gespeeld||0,ster:!!y.ster,...zetMappen({},mappenVan(y).map(String).filter(Boolean)),inst:schoneInst(y.inst)});
     }catch{stuk_++}
   }
@@ -1626,8 +1707,10 @@ async function zetKopieTerug(file){
     if(kast.db&&nieuw.length){const ids=[];await schrijfKast(w=>nieuw.forEach((x,i)=>{const q=w.add(x);q.onsuccess=()=>{ids[i]=q.result}}));nieuw.forEach((x,i)=>{x.id=ids[i]})}
     else for(const x of nieuw) await zet(x);
   }catch{meld('De reservekopie kon niet worden teruggezet. Misschien is de opslag van het apparaat vol. Er is niets gewijzigd.');return}
-  stukken.push(...nieuw); filter='alles'; $('zoek').value='';
-  meld(`${nieuw.length} ${nieuw.length===1?'stuk':'stukken'} teruggezet.`+(al?` ${al} ${al===1?'stond':'stonden'} al in de lijst en ${al===1?'is':'zijn'} niet gewijzigd.`:'')+(stuk_?` ${stuk_} beschadigd en overgeslagen.`:''));
+  stukken.push(...nieuw); filter='alles'; $('zoek').value=''; const n=nieuw.length+terug;
+  // Op een nieuw apparaat gaan ook de algemene keuzes mee; een tablet met muziek houdt de eigen keuzes.
+  if(leeg&&n&&k.voorkeuren&&typeof k.voorkeuren==='object'){for(const x of VOORKEUR)if(typeof k.voorkeuren[x]==='string')schrijf(x,k.voorkeuren[x]);leesVoorkeur()}
+  meld(`${n} ${n===1?'stuk':'stukken'} teruggezet.`+(al?` ${al} ${al===1?'stond':'stonden'} al in de lijst en ${al===1?'is':'zijn'} niet gewijzigd.`:'')+(stuk_?` ${stuk_} beschadigd en overgeslagen.`:''));
   toonLijst(); toonKopie(); $('lijst').scrollTop=0;
 }
 $('kopieMaak').addEventListener('click',async()=>{
@@ -1642,17 +1725,23 @@ $('kopieLees').addEventListener('click',e=>{e.target.value=''});
 const VERSIE=document.querySelector('meta[name=versie]').content;
 const nieuwer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
 // Vraagt sw.js welke versie online staat. Er gaat geen informatie over de muziek mee.
-let gekeken=0, antwoordKlok=0;
+let gekeken=0, antwoordKlok=0, nieuweVersie='';
+// De uitkomst staat onder de muzieklijst en bovenaan in Hulp.
+function versieMeld(t){$('vmeld').textContent=t;toonVersie()}
+function toonVersie(){
+  const h=document.querySelector('.hversie'); if(!h) return;
+  h.children[1].textContent=nieuweVersie?`Versie ${nieuweVersie} staat klaar. Uw muziek blijft bewaard.`:$('vmeld').textContent; h.children[2].textContent=nieuweVersie?'Vernieuwen':'Controleer op nieuwe versie';
+}
 async function kijkVersie(metMelding){
   if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http')) return;
-  gekeken=Date.now(); if(metMelding) $('vmeld').textContent='Even kijken…';
-  clearTimeout(antwoordKlok); antwoordKlok=setTimeout(()=>{if(metMelding)$('vmeld').textContent='Controleren lukte niet. Is er internet?'},9000);
+  gekeken=Date.now(); if(metMelding) versieMeld('Even kijken…');
+  clearTimeout(antwoordKlok); antwoordKlok=setTimeout(()=>{if(metMelding)versieMeld('Controleren lukte niet. Is er internet?')},9000);
   const reg=await navigator.serviceWorker.ready; reg.active.postMessage('controleer');
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{
   if(!e.data||!('versie' in e.data)) return; clearTimeout(antwoordKlok); const v=e.data.versie, vroeg=$('vmeld').textContent;
-  if(v&&nieuwer(v,VERSIE)){$('update').hidden=false;$('update').firstElementChild.textContent=`Er is een nieuwe versie (${v}). Uw muziek blijft bewaard.`;$('vmeld').textContent=''}
-  else if(vroeg) $('vmeld').textContent=v?'U heeft de nieuwste versie.':'Controleren lukte niet. Is er internet?';
+  if(v&&nieuwer(v,VERSIE)){$('update').hidden=false;$('update').firstElementChild.textContent=`Er is een nieuwe versie (${v}). Uw muziek blijft bewaard.`;nieuweVersie=v;versieMeld('')}
+  else if(vroeg) versieMeld(v?'U heeft de nieuwste versie.':'Controleren lukte niet. Is er internet?');
 });
 $('controleer').addEventListener('click',()=>kijkVersie(true));
 $('vernieuw').addEventListener('click',async()=>{await bewaarInst();location.reload()});
@@ -1670,11 +1759,14 @@ async function ontvangen(){
   history.replaceState(null,'',location.pathname);
   if(files.length){const id=await voegToe(files);if(files.length===1&&id)openStuk(id,true)}
 }
-async function begin(){
-  for(const id of VELDEN) STANDAARD[id]=$(id).value;
-  const v=lees('volume'); if(v!==null) $('volume').value=v; const w=lees('wijze'); if(w==='zelf'||w==='mee') wijze=w;
+function leesVoorkeur(){
+  const v=lees('volume'); if(v!==null&&v!==''&&+v>=0&&+v<=100) $('volume').value=v; const w=lees('wijze'); if(w==='zelf'||w==='mee') wijze=w;
   const g=lees('grootte'); if(['1','1.2','1.45'].includes(g)) grootte=g; document.body.style.setProperty('--g',grootte);
   const bl=lees('bladen'); if(['1','2','4'].includes(bl)) tegelijk=bl;
+}
+async function begin(){
+  for(const id of VELDEN) STANDAARD[id]=$(id).value;
+  leesVoorkeur();
   for(const x of document.querySelectorAll('.vnr')) x.textContent='Versie '+VERSIE;
   history.replaceState(null,''); await openKast(); try{await leesLijst()}catch{$('opslagfout').textContent='Uw muzieklijst kon niet worden gelezen. Sluit de app en open hem opnieuw. Wis geen gegevens.'} toonLijst(); toonKopie();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(()=>kijkVersie()).catch(()=>{});
@@ -1683,15 +1775,20 @@ async function begin(){
 }
 
 /* ---------- Bediening ---------- */
+// Hebben partijen dezelfde naam, dan krijgen zij een volgnummer.
+function partijNamen(g){
+  const l=g.map((x,i)=>x.naam||x.instrument||'Partij '+(i+1)), nr={};
+  return l.map(n=>l.filter(x=>x===n).length>1?`${n} ${nr[n]=(nr[n]||0)+1}`:n);
+}
 function laad(buf,naam,inst){
   $('fout').textContent=$('bewaard').textContent='';
   try{
-    const nieuw=leesMidi(buf); stopLuister(); micStop(true); opnameStil(); mic.opname=null; toonOpname(); $('micInfo').textContent=''; stopSpelen(); gezien=false; loop.t=loop.begin=0; loop.pas=null; loop.klaar=false; stuk=nieuw; wissel=new Set(); handen=kiesHanden(stuk.groepen);
+    const nieuw=leesMidi(buf); stopLuister(); micStop(true); opnameStil(); mic.opname=null; toonOpname(); $('micInfo').textContent=''; stopSpelen(); gezien=false; loop.t=loop.begin=0; loop.pas=null; stuk=nieuw; wissel=new Set(); handen=kiesHanden(stuk.groepen);
     $('titel').value=naam.replace(/\.(midi?|kar)$/i,''); $('sub').value=''; $('maten').value=''; $('opmaat').value=0; $('raster').value='auto';
     for(const id of VELDEN) $(id).value=STANDAARD[id]; $('aftel').checked=true; $('wisselen').checked=false; document.body.classList.remove('wissel');
     $('titel').value=naam.replace(/\.(midi?|kar)$/i,'');
     tonen=stuk.groepen.map(()=>true); horen=stuk.groepen.map(()=>true);
-    $('sporen').innerHTML=stuk.groepen.map((g,i)=>`<div class="spoor" data-i="${i}"><div class="kopje"><b id="sn${i}">${esc(g.naam||g.instrument||'Partij '+(i+1))}</b><button class="luister" aria-pressed="false" aria-describedby="sn${i}">Luister</button></div><span class="info">${esc(g.naam&&g.instrument?g.instrument+', ':'')}${g.noten.length} noten</span>
+    const pn=partijNamen(stuk.groepen); $('sporen').innerHTML=stuk.groepen.map((g,i)=>`<div class="spoor" data-i="${i}"><div class="kopje"><b id="sn${i}">${esc(pn[i])}</b><button class="luister" aria-pressed="false" aria-describedby="sn${i}">Luister</button></div><span class="info">${esc(g.naam&&g.instrument?g.instrument+', ':'')}${g.noten.length} noten</span>
       <div class="rij"><label class="vink"><input type="checkbox" data-wat="tonen" aria-describedby="sn${i}" checked> Op het blad</label><label class="vink"><input type="checkbox" data-wat="horen" aria-describedby="sn${i}" checked> Hoorbaar</label></div>
       <select data-wat="hand" aria-labelledby="sn${i}">${[['R','Rechterhand'],['L','Linkerhand'],['S','Splitsen op toonhoogte']].map(([v,t])=>`<option value="${v}"${v===handen[i]?' selected':''}>${t}`).join('')}</select></div>`).join('');
     geluidAan='RL'; if(inst) zetInst(inst); toonSimpel();
@@ -1760,7 +1857,8 @@ $('volgende').addEventListener('click',()=>blader(1));
 // Volledig scherm verlaten met Esc of de terugknop sluit ook het theater.
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)uitTheater()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&inTheater())wakker()});
-addEventListener('resize',()=>{if(stuk)toonWeergave()});
+// Bij draaien eerst even wachten tot de nieuwe maat vaststaat; bladen opnieuw indelen kost rekentijd.
+let maatKlok=0; addEventListener('resize',()=>{if(!stuk)return;clearTimeout(maatKlok);if(scherm())maatKlok=setTimeout(toonWeergave,120);else toonWeergave()});
 $('begin').addEventListener('click',()=>{const speelde=loop.aan;loop.t=vooraan();stopSpelen();plaatsLoper();scrol(1);if(speelde)startPauze()});
 for(const [id,d] of [['trager',-10],['sneller',10],['trager2',-10],['sneller2',10]]) $(id).addEventListener('click',()=>{$('snel').value=+$('snel').value+d;toonTempo();wakker()});
 $('snel').addEventListener('input',toonTempo);
@@ -1785,7 +1883,7 @@ function toonPassage(){
 }
 function zetPassage(a,b){
   const l=loop.maten; if(loop.aan) stopSpelen();
-  loop.pas=a==null?null:{van:l[a].t,tot:l[Math.max(a,b)].t+l[Math.max(a,b)].len}; if(loop.pas){loop.t=loop.pas.van;loop.klaar=false}
+  loop.pas=a==null?null:{van:l[a].t,tot:l[Math.max(a,b)].t+l[Math.max(a,b)].len}; if(loop.pas)loop.t=loop.pas.van
   toonPassage(); zetKnop(); plaatsLoper(); scrol(1); straks();
 }
 function toonSimpel(){
