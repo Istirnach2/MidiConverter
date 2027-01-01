@@ -8,7 +8,7 @@
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
 <meta name="theme-color" content="#4d0216">
-<meta name="versie" content="2.1">
+<meta name="versie" content="2.2">
 <style>
 :root{--hoofd:#8e1538;--diep:#4d0216;--zacht:#ebdfd3;--inkt:#2a1018;--grijs:#66545a;--rand:#dccfc4;--vlak:#f3ede6;--groen:#cde7c0;--focus:#8e1538}
 body.vol:not(.zelf) #knoppen,body.vol:not(.zelf) #boven{--focus:#cde7c0}
@@ -218,13 +218,12 @@ input[type=range]{accent-color:var(--hoofd)}
 #filters button[aria-pressed=true]{background:var(--inkt);color:#fff}
 #stukken li{border-radius:20px;margin-bottom:12px;padding:6px 10px 6px 6px;box-shadow:0 1px 2px #2a101814,0 6px 18px #2a10180d}
 #stukken button{box-shadow:none;border-radius:16px}
-#stukken .open{position:relative;padding:14px 12px 14px 88px;min-height:76px;font-weight:650;color:var(--inkt)}
-#stukken .open::before{content:'';position:absolute;left:8px;top:50%;width:62px;height:62px;margin-top:-31px;border-radius:17px;background:var(--groen)}
-#stukken .open::after{content:'';position:absolute;left:31px;top:50%;width:20px;height:24px;margin-top:-12px;background:var(--diep);clip-path:polygon(0 0,100% 50%,0 100%)}
+#stukken .open{padding:14px 12px;min-height:76px;font-weight:650;color:var(--inkt)}
 #stukken .open small{font-size:16px;color:var(--grijs);margin-top:2px}
 #stukken .ster{font-size:34px;color:#7b6a6f}
 #stukken .ster[aria-pressed=true]{color:var(--hoofd)}
-#stukken .pdf,#stukken .meer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--grijs);padding:4px 8px;min-width:68px}
+#stukken .speel,#stukken .pdf,#stukken .meer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--grijs);padding:4px 8px;min-width:68px}
+#stukken .speel,#stukken .pdf{color:var(--hoofd);font-weight:600;--balk:currentColor}#stukken .speel svg,#stukken .pdf svg{width:30px;height:30px}
 #stukken li:has(.overal){flex-wrap:wrap;align-items:center;padding:14px 16px}#stukken li:has(.overal) p{margin:0;flex:1;min-width:220px}#stukken .overal{background:var(--diep);color:#fff;min-height:56px;padding:10px 22px}
 #stukken svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}
 #hulp,#kopie{background:#fff;border:0;border-radius:20px;padding:22px 26px;box-shadow:0 1px 2px #2a101814,0 6px 18px #2a10180d}
@@ -348,7 +347,7 @@ dialog h2{font-size:27px;margin-bottom:12px}
 @media screen and (max-width:640px){
 body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:column;gap:0;width:68px;padding:2px;font-size:12px}body.multi #boven{gap:4px!important}body.vol.door #boven{top:6px}body.vol.door #knoppen{top:88px;padding:6px}body.vol.door #knoppen .rond,body.vol.door #start2{min-height:68px}
 #lijst{padding:12px!important}.kopregel #nieuw{font-size:18px}.kopregel{padding:22px 18px;border-radius:22px}.kopregel h1{font-size:30px}
-#stukken li{flex-wrap:wrap}#stukken .open{flex-basis:100%}#stukken .ster{margin-left:auto}
+#stukken li{flex-wrap:wrap}#stukken .open{flex-basis:100%;order:-1}#stukken .speel,#stukken .pdf,#stukken .meer{min-width:0;padding:4px 5px;font-size:14px}#stukken .ster,#stukken .pdf{min-width:48px}#stukken .ster{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4 portrait;margin:0}
@@ -369,16 +368,16 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
 <symbol id="i-rol" viewBox="0 0 24 24"><path d="M5 3v18M10 3v18M14 3v18M19 3v18" stroke="currentColor" stroke-linecap="round"/><path d="M2.500 7h19" style="stroke:var(--balk,#cde7c0)" stroke-width="2.400" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="7.500" cy="11.500" rx="2" ry="1.400"/><ellipse cx="16.500" cy="15" rx="2" ry="1.400"/><ellipse cx="12" cy="18.800" rx="2" ry="1.400"/></g></symbol></svg>
 <section id="lijst" aria-label="Mijn muziek"><div>
  <div class="kopregel"><div class="kt"><h1>Mijn muziek</h1><p id="aantal"></p></div><button id="installeer" class="licht" hidden>Installeren</button><button id="hulpknop" class="hulpopen" aria-haspopup="dialog"><b aria-hidden="true">?</b> Hulp</button>
-  <div id="drop"><label for="bestand" class="knop">+ Muziek toevoegen</label><input type="file" id="bestand" multiple accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/mid"></div><button id="nieuw" aria-haspopup="dialog">Nieuwe muziek zoeken</button></div>
+  <div id="drop"><label for="bestand" class="knop">Bestand toevoegen</label><input type="file" id="bestand" multiple accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/mid"></div><button id="nieuw" aria-haspopup="dialog">Online muziek zoeken</button></div>
  <div id="update" role="status" hidden><p></p><button id="vernieuw">Vernieuwen</button></div>
  <p id="opslagfout" role="alert"></p>
  <p id="melding" role="status"></p>
  <button id="open" hidden>Open muziekstuk</button>
- <input type="search" id="zoek" placeholder="Zoek een stuk" aria-label="Zoek een stuk" hidden>
+ <input type="search" id="zoek" placeholder="Zoek in mijn muziek" aria-label="Zoek in mijn muziek" hidden>
  <div id="filters"></div>
  <ul id="stukken"></ul>
- <div id="hulp" hidden><ol><li>Tik op <b>+ Muziek toevoegen</b> en kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.</li>
-  <li>De stukken blijven hier staan. U hoeft ze maar één keer toe te voegen.</li><li>Tik op een stuk om te spelen.</li></ol><button class="hulpopen" data-stap="0">Bekijk de rondleiding</button></div>
+ <div id="hulp" hidden><ol><li>Tik op <b>Bestand toevoegen</b> en kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.</li>
+  <li>De stukken blijven hier staan. U hoeft ze maar één keer toe te voegen.</li><li>Tik naast een stuk op <b>Bladmuziek</b> of <b>Pianorol</b> om te spelen.</li></ol><button class="hulpopen" data-stap="0">Bekijk de rondleiding</button></div>
  <div id="kopie"><p class="info" id="kopieInfo"></p>
   <div class="rij"><button id="kopieMaak">Reservekopie maken</button><div><input type="file" id="kopieLees" accept=".json,application/json"><label for="kopieLees" class="knop">Reservekopie terugzetten</label></div></div></div>
  <button id="prulKnop" class="tekst" aria-haspopup="dialog" hidden></button>
@@ -406,7 +405,7 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
  <p id="tUitleg"></p><p id="tNamen"></p>
  <button value="">Niet toevoegen</button><button value="ja" class="licht">Toch toevoegen</button></form></dialog>
 <dialog id="vind" aria-labelledby="vik">
- <div class="gtop"><h2 id="vik">Nieuwe muziek zoeken</h2><button id="vDicht" class="licht">Sluiten</button></div>
+ <div class="gtop"><h2 id="vik">Online muziek zoeken</h2><button id="vDicht" class="licht">Sluiten</button></div>
  <form id="vForm"><label for="vNaam">Naam van het stuk of de artiest</label><div class="naast"><input type="text" id="vNaam" autocomplete="off" enterkeyhint="search" placeholder="Bijvoorbeeld ABBA"><button id="vZoek">Zoeken</button></div></form>
  <p id="vFout" role="status"></p>
  <div id="vRol"><ul id="vLijst"></ul><button id="vMeer" class="licht" hidden>Meer resultaten</button>
@@ -1473,8 +1472,8 @@ function toonLijst(){
   const past=x=>!z||(x.naam+' '+mappenVan(x).join(' ')).toLowerCase().includes(z);
   const rij=stukken.filter(x=>(filter==='ster'?x.ster:filter==='laatst'?x.gespeeld:filter.startsWith('map:')?mappenVan(x).includes(filter.slice(4)):true)&&past(x))
     .sort((a,b)=>filter==='laatst'?b.gespeeld-a.gespeeld:a.naam.localeCompare(b.naam,'nl',{numeric:true}));
-  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="open">${esc(x.naam)}${onder(x)}</button>
-    <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="pdf" aria-label="PDF en afdrukken: ${esc(x.naam)}">${ic('pdf')}<span>PDF</span></button><button class="meer" aria-label="Naam of mappen aanpassen: ${esc(x.naam)}">${ic('wijzig')}<span>Wijzig</span></button></li>`).join('')
+  $('stukken').innerHTML=rij.map(x=>`<li data-id="${x.id}"><button class="speel" data-w="zelf" aria-label="Bladmuziek: ${esc(x.naam)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-boek"/></svg><span>Bladmuziek</span></button><button class="speel" data-w="mee" aria-label="Pianorol: ${esc(x.naam)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rol"/></svg><span>Pianorol</span></button><button class="pdf" aria-label="PDF en afdrukken: ${esc(x.naam)}">${ic('pdf')}<span>PDF</span></button><button class="open">${esc(x.naam)}${onder(x)}</button>
+    <button class="ster" aria-pressed="${!!x.ster}" aria-label="Favoriet: ${esc(x.naam)}">${x.ster?'★':'☆'}</button><button class="meer" aria-label="Naam of mappen aanpassen: ${esc(x.naam)}">${ic('wijzig')}<span>Wijzig</span></button></li>`).join('')
     ||(stukken.length?`<li><p style="padding:0 16px">${z&&filter!=='alles'&&stukken.some(past)?elders(stukken.filter(past)):z?'Niets gevonden.':filter==='ster'?'Nog geen favorieten. Tik op de ster naast een stuk.':'Nog niets gespeeld.'}</p></li>`:'');
 }
 // Het stuk bestaat wel, maar valt buiten de gekozen knop boven de lijst.
@@ -1503,7 +1502,7 @@ $('stukken').addEventListener('click',async e=>{
   const b=e.target.closest('button'), li=e.target.closest('li'); if(!b||!li) return;
   if(b.className==='overal'){filter='alles';toonLijst();$('zoek').focus();return}
   const id=+li.dataset.id, x=stukken.find(x=>x.id===id);
-  if(b.className==='open') openStuk(id,true); else if(b.className==='pdf') openStuk(id,false);
+  if(b.className==='open') openStuk(id,true); else if(b.className==='speel'){wijze=b.dataset.w;openStuk(id,true)} else if(b.className==='pdf') openStuk(id,false);
   else if(b.className==='ster'){x.ster=!x.ster;await wijzig(id,{ster:x.ster});toonLijst();const n=document.querySelector(`#stukken [data-id="${id}"] .ster`);if(n)n.focus()}
   else{
     $('bNaam').value=x.naam; $('bMap').value='';toonVinkjes(alleMappen(),mappenVan(x)); const d=$('bewerk'); d.returnValue=''; $('bWeg').textContent='Uit de lijst halen'; $('bWeg').dataset.zeker='';
@@ -1615,10 +1614,10 @@ $('vFree').addEventListener('click',()=>{
 // Hulp: een rondleiding in zes stappen en losse onderwerpen. Alles staat in de app, dus ook zonder internet.
 const icoon=id=>{const e=document.querySelector('#'+id+' svg');return e?e.outerHTML:''};
 const GIDS=[
- {k:'Muziek toevoegen',p:()=>'<span class="d">+ Muziek toevoegen</span>',
-  t:['Tik bij Mijn muziek op <b>+ Muziek toevoegen</b>.','Kies een of meer bestanden. De naam eindigt op <b>.mid</b>.','De stukken blijven in de lijst staan. U hoeft ze maar één keer toe te voegen.']},
+ {k:'Bestand toevoegen',p:()=>'<span class="d">Bestand toevoegen</span>',
+  t:['Tik bij Mijn muziek op <b>Bestand toevoegen</b>.','Kies een of meer bestanden. De naam eindigt op <b>.mid</b>.','De stukken blijven in de lijst staan. U hoeft ze maar één keer toe te voegen.']},
  {k:'Een stuk openen',p:()=>'<span class="d"><svg viewBox="0 0 24 24"><use href="#i-boek"/></svg>Bladmuziek</span><span style="--balk:var(--hoofd)"><svg viewBox="0 0 24 24"><use href="#i-rol"/></svg>Pianorol</span>',
-  t:['Tik in de lijst op de naam van het stuk.','De eerste keer kiest u <b>Bladmuziek</b> of <b>Pianorol</b>. De app onthoudt dit.','Wisselen kan altijd met de knop rechtsboven.','Met <b>Sluiten</b> gaat u terug naar de lijst. De app onthoudt waar u was.']},
+  t:['Tik in de lijst op <b>Bladmuziek</b> of <b>Pianorol</b> bij het stuk.','Tikken op de naam kan ook. Het stuk opent dan zoals u de vorige keer speelde.','Wisselen kan altijd met de knop rechtsboven.','Met <b>Sluiten</b> gaat u terug naar de lijst. De app onthoudt waar u was.']},
  {k:'Bladmuziek',p:()=>`<span>${icoon('begin')}Begin</span><span>${icoon('vorige')}Vorige</span><span class="g">${icoon('volgende')}Volgende</span>`,
   t:['U ziet hele bladen en speelt in uw eigen tempo. Er klinkt geen geluid.','Tik op <b>Volgende</b> om verder te gaan en op <b>Vorige</b> om terug te gaan.','Met <b>Begin</b> gaat u naar de eerste maat.','Bij <b>Instellingen</b> kiest u of u 1, 2 of 4 bladen tegelijk ziet.']},
  {k:'Pianorol',p:()=>`<span>${icoon('trager')}Langzamer</span><span class="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start</span><span>${icoon('sneller')}Sneller</span>`,
@@ -1627,8 +1626,8 @@ const GIDS=[
   t:['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Bij <b>Grootte van de muziek</b> maakt u de noten groter. Bij Bladmuziek past er dan minder op een blad.','Bij Pianorol kiest u ook het tempo, het geluid en het aftellen.','Tik op <b>Klaar</b> als u klaar bent.']},
  {k:'PDF en afdrukken',p:()=>'<span class="d">Opslaan als PDF</span><span>Afdrukken</span>',
   t:['Tik in de lijst op <b>PDF</b> naast het stuk.','Kies <b>Opslaan als PDF</b> of <b>Afdrukken</b>.','Onder <b>Titel en bladindeling</b> past u de titel en het aantal rijen aan. Op het scherm heeft Bladmuziek een eigen indeling, die het hele scherm vult.']},
- {k:'Nieuwe muziek zoeken',p:()=>'<span>Nieuwe muziek zoeken</span><span class="d">Toevoegen</span>',
-  t:['Tik bij Mijn muziek op <b>Nieuwe muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
+ {k:'Online muziek zoeken',p:()=>'<span>Online muziek zoeken</span><span class="d">Toevoegen</span>',
+  t:['Tik bij Mijn muziek op <b>Online muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
  {k:'De app laten meeluisteren',p:()=>`<span class="g">${icoon('micKnop')}Luistert</span><span>${icoon('volgende')}Volgende</span>`,
   t:['Tik op <b>Microfoon</b>. Bij <b>Bladmuziek</b> staat die knop onderaan, bij <b>Pianorol</b> bovenaan. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','<b>Tik op de maat</b> waar u wilt beginnen. De rode balk komt daar te staan.','Speel vanaf de rode balk of net ervoor of erna. De muziek schuift mee in uw tempo en slaat vanzelf om.','De app speelt dan zelf geen geluid. Met <b>Start</b> speelt de app weer zelf, zonder microfoon.','Stopt u even, dan wacht de app. Is de app de plek kwijt, tik dan op de maat waar u speelt.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
  {k:'Een stukje oefenen',p:()=>'<span>Van maat 5</span><span>tot en met 8</span><span class="d">Aan</span>',
