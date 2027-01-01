@@ -8,7 +8,7 @@
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
 <meta name="theme-color" content="#4d0216">
-<meta name="versie" content="1.8">
+<meta name="versie" content="1.9">
 <style>
 :root{--hoofd:#8e1538;--diep:#4d0216;--zacht:#ebdfd3;--inkt:#2a1018;--grijs:#66545a;--rand:#dccfc4;--vlak:#f3ede6;--groen:#cde7c0;--focus:#8e1538}
 body.vol{--focus:#cde7c0}
@@ -144,9 +144,11 @@ body.vol.rust:not(.paneel):not(.zelf) #knoppen:not(:has(:focus-visible)),body.vo
 .pas{position:absolute;background:var(--groen);opacity:.45;mix-blend-mode:multiply;pointer-events:none;border-radius:4px}
 body:not(.vol) .pas,body.zelf .pas{display:none}
 #pasKeuze:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:12px}#pasKeuze label{margin:0;flex:none}#pasKeuze select{flex:1;min-width:0;margin:0}
-body:not(.zelf) .alleen-zelf,body:not(.vol) #micMeld,body.paneel #micMeld:not([hidden]){display:none}
+body:not(.vol) #micMeld,body.paneel #micMeld:not([hidden]){display:none}
 body.vol.zelf.mic #loper{visibility:visible}
-#micKnop[aria-pressed=true]{background:var(--groen);color:var(--diep)}
+body.mic:not(.zelf) :is(#trager,#sneller,#snelTekst){display:none}
+body.vol:not(.zelf) #micMeld:not([hidden]){bottom:170px}
+#micKnop.rond[aria-pressed=true]{background:var(--groen);color:var(--diep)}
 body:not(.paneel) #micMeld:not([hidden]){position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(88%,560px);margin:0;padding:14px 22px;border-radius:20px;background:#1b0a10e6;color:#fff;font-size:19px;text-align:center;pointer-events:none}
 #opnKnoppen:not([hidden]){display:flex;gap:10px;margin-top:12px}#opnKnoppen button{flex:1;margin:0;min-width:0}#micInfo:empty{display:none}
 /* Zelf spelen: vaste balk onder de muziek, zodat er niets bedekt wordt */
@@ -402,8 +404,8 @@ dialog h2{font-size:27px;margin-bottom:12px}
   <div id="simpel">
    <div class="alleen-mee"><b id="lTempo">Tempo</b><div class="stapper" role="group" aria-labelledby="lTempo"><button id="trager2" aria-label="Langzamer">&minus;</button><output id="snelTekst2" for="snel"></output><button id="sneller2" aria-label="Sneller">+</button></div></div>
    <div><b id="lGroot">Grootte van de muziek</b><div class="seg" id="segGroot" role="group" aria-labelledby="lGroot"><button data-v="1">Normaal</button><button data-v="1.2">Groot</button><button data-v="1.45">Extra groot</button></div></div>
-   <div class="alleen-zelf"><b id="lSpeelt">Microfoon: ik speel</b><div class="seg" id="segSpeelt" role="group" aria-labelledby="lSpeelt"><button data-v="RL">Beide handen</button><button data-v="R">Rechts</button><button data-v="L">Links</button></div></div>
-   <div class="alleen-zelf"><b id="lOpn">Opnemen tijdens luisteren</b><div class="seg" id="segOpn" role="group" aria-labelledby="lOpn"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
+   <div><b id="lSpeelt">Microfoon: ik speel</b><div class="seg" id="segSpeelt" role="group" aria-labelledby="lSpeelt"><button data-v="RL">Beide handen</button><button data-v="R">Rechts</button><button data-v="L">Links</button></div></div>
+   <div><b id="lOpn">Opnemen tijdens luisteren</b><div class="seg" id="segOpn" role="group" aria-labelledby="lOpn"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
     <div id="opnKnoppen" hidden><button id="opnSpeel">Opname beluisteren</button><button id="opnBewaar" class="licht">Opname bewaren</button></div><p id="micInfo" class="info" role="status"></p></div>
    <div class="alleen-mee"><b id="lGeluid">Geluid</b><div class="seg" id="segGeluid" role="group" aria-labelledby="lGeluid"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div></div>
    <div class="alleen-mee"><b id="lAftel">Aftellen</b><div class="seg" id="segAftel" role="group" aria-labelledby="lAftel"><button data-v="0">Uit</button><button data-v="1">1 maat</button><button data-v="2">2 maten</button></div></div>
@@ -460,7 +462,7 @@ dialog h2{font-size:27px;margin-bottom:12px}
   <button id="start2" class="rond mee"><svg class="ia" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/></svg><span>Verder</span></button>
   <button id="sneller" class="rond mee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5h2.6v5.7H19v2.6h-5.7V19h-2.6v-5.7H5v-2.6h5.7z"/></svg><span>Sneller</span></button>
   <output id="snelTekst" class="mee" for="snel"></output>
-  <button id="micKnop" class="rond blz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.500 3.500 0 0 0 3.500-3.500v-6a3.500 3.500 0 1 0-7 0v6A3.500 3.500 0 0 0 12 15zm6.500-3.500h-2.100a4.400 4.400 0 0 1-8.800 0H5.500a6.500 6.500 0 0 0 5.400 6.400V21h2.200v-3.100a6.500 6.500 0 0 0 5.400-6.400z"/></svg><span>Microfoon</span></button>
+  <button id="micKnop" class="rond" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.500 3.500 0 0 0 3.500-3.500v-6a3.500 3.500 0 1 0-7 0v6A3.500 3.500 0 0 0 12 15zm6.500-3.500h-2.100a4.400 4.400 0 0 1-8.800 0H5.500a6.500 6.500 0 0 0 5.400 6.400V21h2.200v-3.100a6.500 6.500 0 0 0 5.400-6.400z"/></svg><span>Microfoon</span></button>
   <button id="vorige" class="rond blz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8 2-2-6-6 6-6z"/></svg><span>Vorige</span></button>
   <output id="plaats" class="blz"></output>
   <button id="volgende" class="rond blz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.500 4 8 8-8 8-2-2 6-6-6-6z"/></svg><span>Volgende</span></button>
@@ -985,7 +987,8 @@ $('vlak').addEventListener('scroll',()=>{
   },150);
 });
 function zetWijze(w){
-  if(loop.aan) stopSpelen(); if(w!=='zelf') micStop(true); wijze=w; schrijf('wijze',w); bied(null); loop.klaar=false;
+  if(loop.aan) stopSpelen(); micStop(true);
+  if(w==='zelf') $('knoppen').insertBefore($('micKnop'),$('vorige')); else $('boven').prepend($('micKnop')); wijze=w; schrijf('wijze',w); bied(null); loop.klaar=false;
   document.body.classList.toggle('zelf',w==='zelf'); $('wijze').lastElementChild.textContent=w==='zelf'?'Meespelen':'Zelf spelen';
   slot(w==='zelf'); zetKnop(); toonWeergave(); micWil();
 }
@@ -1085,33 +1088,36 @@ function micKnop(){
   k.setAttribute('aria-pressed',mic.aan); document.body.classList.toggle('mic',mic.aan);
 }
 async function micStart(){
-  if(mic.aan||!zelf()||!plek.length) return; const beurt=++mic.beurt; stopLuister(); opnameStil();
+  if(mic.aan||!inTheater()||!plek.length) return; if(loop.aan) stopSpelen(); bied(null); const beurt=++mic.beurt; stopLuister(); opnameStil();
   if(!navigator.mediaDevices){micMeld('De microfoon werkt niet in deze browser. Open de app in Chrome.');return}
   let stroom; try{stroom=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){if(beurt===mic.beurt)micMeld(e.name==='NotAllowedError'?'De app mag de microfoon niet gebruiken. Sta de microfoon toe bij de instellingen van de browser of de app.':e.name==='NotFoundError'?'Er is geen microfoon gevonden.':'De microfoon kan niet worden gestart. Sluit andere apps die de microfoon gebruiken.',9000);return}
-  if(beurt!==mic.beurt||!zelf()||document.hidden){for(const s of stroom.getTracks())s.stop();return}
+  if(beurt!==mic.beurt||!inTheater()||document.hidden){for(const s of stroom.getTracks())s.stop();return}
   const ctx=new AudioContext(), a=ctx.createAnalyser(), n=2**Math.round(Math.log2(ctx.sampleRate*.17)), bronknoop=ctx.createMediaStreamSource(stroom); a.fftSize=n; bronknoop.connect(a); ctx.resume().catch(()=>{});
   Object.assign(mic,{aan:true,stroom,ctx,bronknoop,a,x:new Float32Array(n),lang:maakOor(ctx.sampleRate,n),kort:maakOor(ctx.sampleRate,n/2),bron:null,toen:performance.now(),teken:performance.now(),hand:0,sprong:0,som:0,tijd:0,mis:0,goed:false,getoond:false,zoekt:false});
   stroom.getTracks()[0].onended=()=>{if(mic.stroom===stroom){micStop();micMeld('De microfoon is gestopt.')}};
   if(lees('opnemen')==='aan'&&window.MediaRecorder) try{
     const r=mic.rec=new MediaRecorder(stroom), d=[]; r.ondataavailable=e=>d.push(e.data); r.onstop=()=>{if(d.length){mic.opname=new Blob(d,{type:r.mimeType});toonOpname()}}; r.start();
   }catch{mic.rec=null}
-  mic.klok=setInterval(micHoor,40); micKnop(); toonWeergave(); requestAnimationFrame(micTeken); micMeld('Ik luister. Begin maar met spelen.',4000);
+  mic.klok=setInterval(micHoor,40); micKnop(); wakker(); slot(true); toonWeergave(); requestAnimationFrame(micTeken); micMeld('Ik luister. Begin maar met spelen.',4000);
 }
 function micStop(stil){
   mic.beurt++; if(!mic.aan) return; mic.aan=false; clearInterval(mic.klok);
   const opn=!!mic.rec; if(mic.rec){try{mic.rec.stop()}catch{}mic.rec=null}
-  for(const s of mic.stroom.getTracks()) s.stop(); mic.ctx.close().catch(()=>{}); mic.V=mic.stroom=mic.ctx=null; micKnop();
+  for(const s of mic.stroom.getTracks()) s.stop(); mic.ctx.close().catch(()=>{}); mic.V=mic.stroom=mic.ctx=null; micKnop(); if(!zelf()){slot(false);zetKnop()}
   const t=mic.tijd>15?`U speelde gemiddeld op ${Math.round(mic.som/mic.tijd*100)}% van het tempo in het bestand.`:''; if(t) $('micInfo').textContent=t;
   if(!stil){const m=[t,opn?'Uw opname staat bij Instellingen.':''].filter(Boolean).join(' ');micMeld(m,8000);toonWeergave();straks()}
 }
 function micHoor(){
   if(!mic.aan) return; const nu=performance.now(), dt=Math.min(.25,(nu-mic.toen)/1000); mic.toen=nu;
-  if(mic.bron!==uitvoer||mic.keuze!==$('speelt').value){ // ander blad of andere hand: opnieuw opbouwen
-    mic.bron=uitvoer; mic.keuze=$('speelt').value; const l=uitvoer.noten.filter(n=>mic.keuze.includes(n.h));
-    mic.V=maakVolger(l.length?l:uitvoer.noten,loop.maten,loop.begin,loop.eind,kwartDuur,mic.n); mic.gezet=null;
+  const pas=!zelf()&&loop.pas&&loop.t>=loop.pas.van-1e-6&&loop.t<loop.pas.tot-1e-6?loop.pas:null;
+  if(mic.bron!==uitvoer||mic.keuze!==$('speelt').value||mic.pas!==pas){ // ander blad of andere hand: opnieuw opbouwen
+    mic.bron=uitvoer; mic.keuze=$('speelt').value; mic.pas=pas;
+    const alle=pas?uitvoer.noten.filter(n=>n.s>=pas.van-1e-6&&n.s<pas.tot-1e-6):uitvoer.noten, l=alle.filter(n=>mic.keuze.includes(n.h));
+    mic.V=maakVolger(l.length?l:alle,loop.maten.filter(m=>!pas||m.t>=pas.van-1e-6&&m.t<pas.tot-1e-6),pas?pas.van:loop.begin,pas?pas.tot:loop.eind,kwartDuur,mic.n); mic.gezet=null;
   }
   if(mic.gezet!==loop.t){mic.V.zet(loop.t,mic.gezet!==null);mic.gezet=loop.t;mic.goed=false;mic.mis=0} // zelf gebladerd of geveegd
+  if(pas&&mic.goed&&mic.V.plek>pas.tot-.12){mic.V.zet(pas.van);mic.gezet=loop.t=pas.van;plaatsLoper();scrol(1)} // het stukje is uit: terug naar het begin
   mic.a.getFloatTimeDomainData(mic.x); const a=mic.lang(mic.x), b=mic.kort(mic.x.subarray(mic.x.length/2));
   const V=mic.V.hoor({toon:a.toon,snel:b.toon,sterk:b.sterk},dt); mic.goed=V.begonnen&&V.zeker>.45&&V.lijkt>(mic.goed?.5:.58);
   // Praten of een ander stuk past nergens bij: begin dan opnieuw te luisteren vanaf de plek in beeld.
@@ -1126,10 +1132,12 @@ function micTeken(nu){
   const d=Math.min(loop.eind-.01,V.plek+(V.stil?0:.12*V.tempo/kwartDuur(V.plek)))-loop.t; let t=loop.t;
   if(Math.abs(d)>6){mic.sprong+=dt;if(mic.sprong<1.2||V.lijkt<.6)return;t=V.plek}
   else{mic.sprong=0;if(d<-1.5)t+=d*(1-Math.exp(-dt*3));else if(d>0)t+=d*(1-Math.exp(-dt*5))} // kleine stapjes terug niet tonen
+  if(mic.pas) t=Math.min(t,mic.pas.tot-.01);
   if(t!==loop.t){mic.gezet=loop.t=Math.max(loop.begin,t);plaatsLoper()} scrol(mic.sprong?1:1-Math.exp(-dt*5));
 }
-$('micKnop').addEventListener('click',()=>{if(mic.aan){schrijf('mic','uit');micStop()}else{schrijf('mic','aan');micStart()}});
-const micWil=()=>{if(lees('mic')==='aan'&&zelf()&&!document.hidden)micStart()};
+$('micKnop').addEventListener('click',()=>{if(mic.aan){schrijf(micNaam(),'uit');micStop()}else{schrijf(micNaam(),'aan');micStart()}});
+const micNaam=()=>zelf()?'mic':'micMee'; // per wijze onthouden
+const micWil=()=>{if(inTheater()&&lees(micNaam())==='aan'&&!document.hidden)micStart()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){micStop(true);opnameStil()}else micWil()});
 addEventListener('pagehide',()=>micStop(true));
 // Tijdens vegen blijft het blad van haar; daarna luistert de app vanaf die plek.
@@ -1163,7 +1171,7 @@ const knopTekst=t=>{$('start2').lastElementChild.textContent=t;document.body.cla
 let rustKlok=0;
 function wakker(){
   document.body.classList.remove('rust'); clearTimeout(rustKlok);
-  if(loop.aan||zelf()) rustKlok=setTimeout(()=>{if(loop.aan||zelf())document.body.classList.add('rust')},3500);
+  if(loop.aan||zelf()||mic.aan) rustKlok=setTimeout(()=>{if(loop.aan||zelf()||mic.aan)document.body.classList.add('rust')},3500);
 }
 async function naarTheater(){
   if(!stuk||!plek.length||inTheater()) return;
@@ -1193,15 +1201,15 @@ function paneel(open){stopLuister();document.body.classList.toggle('paneel',open
 let slotje=null;
 async function slot(aan){
   try{
-    if(aan&&!slotje&&navigator.wakeLock){const w=await navigator.wakeLock.request('screen');if(loop.aan||zelf())slotje=w;else w.release()}
+    if(aan&&!slotje&&navigator.wakeLock){const w=await navigator.wakeLock.request('screen');if(loop.aan||zelf()||mic.aan)slotje=w;else w.release()}
     else if(!aan&&slotje){const w=slotje;slotje=null;await w.release()}
   }catch{}
 }
 // Ander tabblad of scherm uit: pauzeren.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopLuister();if(loop.aan)stopSpelen()}if(zelf())slot(!document.hidden)});
-function stopSpelen(uitklinken){loop.aan=loop.vast=false;if(!uitklinken)stilte();loop.voor=0;zetKnop();slot(zelf());$('tel').hidden=true}
+function stopSpelen(uitklinken){loop.aan=loop.vast=false;if(!uitklinken)stilte();loop.voor=0;zetKnop();slot(zelf()||mic.aan);$('tel').hidden=true}
 async function startPauze(){
-  if(!stuk||!plek.length||zelf()) return; bied(null); stopLuister();
+  if(!stuk||!plek.length||zelf()) return; bied(null); stopLuister(); if(mic.aan) schrijf('micMee','uit'); micStop(true); opnameStil();
   if(loop.aan){stopSpelen();return}
   if(loop.t>=loop.eind-1e-6) loop.t=vooraan();
   if($('aftel').checked){
@@ -1507,7 +1515,7 @@ const GIDS=[
  {k:'Nieuwe muziek zoeken',p:()=>'<span>Nieuwe muziek zoeken</span><span class="d">Toevoegen</span>',
   t:['Tik bij Mijn muziek op <b>Nieuwe muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
  {k:'De app laten meeluisteren',p:()=>`<span class="g">${icoon('micKnop')}Luistert</span><span>${icoon('volgende')}Volgende</span>`,
-  t:['Kies <b>Zelf spelen</b> en tik onderaan op <b>Microfoon</b>. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','Speel vanaf de rode balk. De muziek schuift mee in uw tempo en slaat vanzelf om.','Stopt u even, dan wacht de app. Is de app de plek kwijt, veeg dan naar de juiste maat of tik op <b>Begin</b>.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
+  t:['Tik op <b>Microfoon</b>. Bij <b>Zelf spelen</b> staat die knop onderaan, bij <b>Meespelen</b> bovenaan. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','Speel vanaf de rode balk. De muziek schuift mee in uw tempo en slaat vanzelf om.','De app speelt dan zelf geen geluid. Met <b>Start</b> speelt de app weer zelf, zonder microfoon.','Stopt u even, dan wacht de app. Is de app de plek kwijt, veeg dan naar de juiste maat of tik op <b>Begin</b>.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
  {k:'Een stukje oefenen',p:()=>'<span>Van maat 5</span><span>tot en met 8</span><span class="d">Aan</span>',
   t:['Kies <b>Meespelen</b> en open <b>Instellingen</b>.','Zet <b>Een stukje herhalen</b> aan en kies de eerste en de laatste maat.','Tik op <b>Klaar</b> en op <b>Start</b>. Het groene deel wordt steeds herhaald.','Zet het tempo lager om rustig te oefenen. Zet herhalen weer uit om het hele stuk te spelen.']},
  {k:'Partijen kiezen',p:()=>'<span>Luister</span><span>Op het blad</span><span>Hoorbaar</span>',
@@ -1688,7 +1696,7 @@ for(const id of ['split','rijen','raster','stop','leeg']) $(id).addEventListener
 for(const id of ['titel','sub','maten','opmaat']) $(id).addEventListener('input',teken);
 $('vlak').addEventListener('click',e=>{const rustig=document.body.classList.contains('rust');const k=e.target.closest('.kop');if(!k||k.dataset.id==null||!$('wisselen').checked){
   // Tijdens het spelen haalt een tik alleen de knoppen tevoorschijn of weg; gepauzeerd kiest hij de maat.
-  if(inTheater()&&(loop.aan||zelf())){if(rustig)wakker();else if(!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}}
+  if(inTheater()&&(loop.aan||zelf()||mic.aan)){if(rustig)wakker();else if(!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}}
   else if(inTheater()) kiesPlek(e);
   return}const i=+k.dataset.id;wissel.has(i)?wissel.delete(i):wissel.add(i);teken()});
 $('herstel').addEventListener('click',()=>{wissel.clear();teken()});
