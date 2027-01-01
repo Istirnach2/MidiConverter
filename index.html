@@ -8,7 +8,7 @@
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
 <meta name="theme-color" content="#4d0216">
-<meta name="versie" content="1.9">
+<meta name="versie" content="2.0">
 <style>
 :root{--hoofd:#8e1538;--diep:#4d0216;--zacht:#ebdfd3;--inkt:#2a1018;--grijs:#66545a;--rand:#dccfc4;--vlak:#f3ede6;--groen:#cde7c0;--focus:#8e1538}
 body.vol{--focus:#cde7c0}
@@ -71,7 +71,7 @@ details h2{border:0}
 .spoor .vink{margin:8px 0}
 .spoor.uit{background:#f1f2f3;color:#555}
 input[type=range]{width:100%;height:34px}
-#knoppen,#boven,#paneelkop,#vanaf{display:none}
+#knoppen,#boven,#paneelkop{display:none}
 /* Mijn muziek */
 #lijst{display:none}
 @media screen{
@@ -124,7 +124,7 @@ body.vol.speelt #vlak,body.vol.staand:not(.door) #vlak,body.vol.zelf:not(.door) 
 body.vol:not(.zelf) #vlak{touch-action:none}
 body.vol #vlak{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.vol .vel{box-shadow:none}
-/* Meespelen: de balk staat stil op een kwart van het scherm en de muziek schuift eronderdoor */
+/* Pianorol: de balk staat stil op een kwart van het scherm en de muziek schuift eronderdoor */
 body.vol.door:not(.zelf) #strook{padding:25vh 0 75vh}
 body.vol.door:not(.zelf) #strook .vel{margin-bottom:0}
 body.vol:not(.door) .vel{width:var(--blad);margin:4px auto 12px}
@@ -145,13 +145,20 @@ body.vol.rust:not(.paneel):not(.zelf) #knoppen:not(:has(:focus-visible)),body.vo
 body:not(.vol) .pas,body.zelf .pas{display:none}
 #pasKeuze:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:12px}#pasKeuze label{margin:0;flex:none}#pasKeuze select{flex:1;min-width:0;margin:0}
 body:not(.vol) #micMeld,body.paneel #micMeld:not([hidden]){display:none}
-body.vol.zelf.mic #loper{visibility:visible}
+body.vol.zelf:is(.mic,.balk) #loper{visibility:visible}
+body:not(.zelf) .alleen-zelf,body.vol:not(.zelf) #indeling{display:none}
+.keus:has(svg){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.keus svg{width:44px;height:44px;grid-row:1/3}.keus:has(svg) small{grid-column:2}.keus+.keus{--balk:var(--hoofd)}
+body.vol.zelf.multi #bladen{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:100%;margin:0 auto}
+body.vol.zelf.multi:not(.door) .vel{margin:4px;position:relative}
+body.vol.zelf.multi .vel:not(.inb){display:none}
+body.vol.zelf.multi .vel.straks{background:var(--zacht)}
+body.vol.zelf.multi .vel.straks::before{content:'Volgend blad';position:absolute;left:0;right:0;top:1%;text-align:center;font-weight:700;font-size:calc(var(--blad)*.03);color:var(--hoofd);z-index:1}
 body.mic:not(.zelf) :is(#trager,#sneller,#snelTekst){display:none}
 body.vol:not(.zelf) #micMeld:not([hidden]){bottom:170px}
 #micKnop.rond[aria-pressed=true]{background:var(--groen);color:var(--diep)}
 body:not(.paneel) #micMeld:not([hidden]){position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(88%,560px);margin:0;padding:14px 22px;border-radius:20px;background:#1b0a10e6;color:#fff;font-size:19px;text-align:center;pointer-events:none}
 #opnKnoppen:not([hidden]){display:flex;gap:10px;margin-top:12px}#opnKnoppen button{flex:1;margin:0;min-width:0}#micInfo:empty{display:none}
-/* Zelf spelen: vaste balk onder de muziek, zodat er niets bedekt wordt */
+/* Bladmuziek: vaste balk onder de muziek, zodat er niets bedekt wordt */
 body.vol.zelf #loper{visibility:hidden}
 body.vol.zelf #knoppen{position:static;transform:none;border-radius:0;justify-content:center;background:#1b1e22;flex:none}
 body.zelf .mee,body:not(.zelf) .blz{display:none}
@@ -159,7 +166,6 @@ body.zelf .mee,body:not(.zelf) .blz{display:none}
 #vorige{width:130px;min-height:88px;font-size:17px}
 .rond:disabled{opacity:.35}
 #plaats{color:#fff;font-weight:600;min-width:140px;text-align:center}
-body.vol:not(.paneel):not(.speelt):not(.zelf) #vanaf:not([hidden]){display:block;position:absolute;left:50%;bottom:154px;transform:translateX(-50%);width:auto;min-height:64px;padding:10px 26px;font-size:21px;border:3px solid #fff;border-radius:14px;box-shadow:0 3px 14px #0008}
 /* Instellingen tijdens het spelen */
 body.vol.paneel aside{display:block;order:2;width:390px;border:0;z-index:2}
 body.vol.paneel #paneelkop{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-16px;margin:-16px -16px 8px;padding:12px 16px;background:#fff;border-bottom:1px solid #ddd;z-index:1}
@@ -292,7 +298,6 @@ body.vol.zelf #knoppen{background:#1b0a10}
 .rond:disabled{background:#ffffff14;color:#fff}
 #loper{border-top-width:3px;border-radius:2px}
 #tel{border-radius:36px;box-shadow:0 10px 40px #0003}
-body.vol:not(.paneel):not(.speelt):not(.zelf) #vanaf:not([hidden]){border:0;border-radius:24px;background:#fff;color:var(--diep);box-shadow:0 6px 26px #0007}
 /* Vensters */
 dialog{border-radius:28px;padding:28px;box-shadow:0 20px 70px #0006}
 dialog::backdrop{background:#1b0a10b3}
@@ -336,10 +341,14 @@ dialog h2{font-size:27px;margin-bottom:12px}
  .vel{margin:0;width:210mm;max-width:none;box-shadow:none;break-after:page;break-inside:avoid}
  .blad{width:210mm;height:296.5mm}
  .vel:last-child{break-after:auto}
+ .vel{display:block!important}.vel::before{content:none!important}
 }
 </style>
 </head>
 <body class="lijst">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-boek" viewBox="0 0 24 24"><path d="M12 6.500C10 5 6.500 4.500 3 5v13c3.500-.5 7 0 9 1.500 2-1.500 5.500-2 9-1.500V5c-3.500-.5-7 0-9 1.500zM12 6.500v13" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-rol" viewBox="0 0 24 24"><path d="M5 3v18M10 3v18M14 3v18M19 3v18" stroke="currentColor" stroke-linecap="round"/><path d="M2.500 7h19" style="stroke:var(--balk,#cde7c0)" stroke-width="2.400" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="7.500" cy="11.500" rx="2" ry="1.400"/><ellipse cx="16.500" cy="15" rx="2" ry="1.400"/><ellipse cx="12" cy="18.800" rx="2" ry="1.400"/></g></symbol></svg>
 <section id="lijst" aria-label="Mijn muziek"><div>
  <div class="kopregel"><div class="kt"><h1>Mijn muziek</h1><p id="aantal"></p></div><button id="installeer" class="licht" hidden>Installeren</button><button id="hulpknop" class="hulpopen" aria-haspopup="dialog"><b aria-hidden="true">?</b> Hulp</button>
   <div id="drop"><label for="bestand" class="knop">+ Muziek toevoegen</label><input type="file" id="bestand" multiple accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/mid"></div><button id="nieuw" aria-haspopup="dialog">Nieuwe muziek zoeken</button></div>
@@ -369,8 +378,8 @@ dialog h2{font-size:27px;margin-bottom:12px}
  <p class="info">Verwijderde stukken blijven hier 30 dagen staan. Daarna verdwijnen ze voorgoed.</p>
  <ul id="prulLijst"></ul><button id="prulKlaar">Klaar</button></dialog>
 <dialog id="kies" aria-labelledby="kk"><form method="dialog"><h2 id="kk">Hoe wilt u spelen?</h2>
- <button value="zelf" class="keus">Zelf spelen<small>In uw eigen tempo. U slaat zelf de bladen om.</small></button>
- <button value="mee" class="keus">Meespelen<small>De muziek klinkt en een balk loopt mee.</small></button>
+ <button value="zelf" class="keus"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-boek"/></svg>Bladmuziek<small>Hele bladen, zoals in een boek. U speelt in uw eigen tempo.</small></button>
+ <button value="mee" class="keus"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rol"/></svg>Pianorol<small>De noten lopen naar een balk toe. De app speelt mee.</small></button>
  <p class="info">Dit wordt onthouden. Tijdens het spelen kunt u rechtsboven wisselen.</p></form></dialog>
 <dialog id="veel" aria-labelledby="vk"><form method="dialog"><h2 id="vk"></h2>
  <p>Er kunnen meer noten op het blad staan dan u met twee handen kunt spelen. U kunt elke partij beluisteren en kiezen welke u wilt zien.</p>
@@ -404,6 +413,7 @@ dialog h2{font-size:27px;margin-bottom:12px}
   <div id="simpel">
    <div class="alleen-mee"><b id="lTempo">Tempo</b><div class="stapper" role="group" aria-labelledby="lTempo"><button id="trager2" aria-label="Langzamer">&minus;</button><output id="snelTekst2" for="snel"></output><button id="sneller2" aria-label="Sneller">+</button></div></div>
    <div><b id="lGroot">Grootte van de muziek</b><div class="seg" id="segGroot" role="group" aria-labelledby="lGroot"><button data-v="1">Normaal</button><button data-v="1.2">Groot</button><button data-v="1.45">Extra groot</button></div></div>
+   <div class="alleen-zelf"><b id="lSamen">Bladen tegelijk in beeld</b><div class="seg" id="segSamen" role="group" aria-labelledby="lSamen"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
    <div><b id="lSpeelt">Microfoon: ik speel</b><div class="seg" id="segSpeelt" role="group" aria-labelledby="lSpeelt"><button data-v="RL">Beide handen</button><button data-v="R">Rechts</button><button data-v="L">Links</button></div></div>
    <div><b id="lOpn">Opnemen tijdens luisteren</b><div class="seg" id="segOpn" role="group" aria-labelledby="lOpn"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
     <div id="opnKnoppen" hidden><button id="opnSpeel">Opname beluisteren</button><button id="opnBewaar" class="licht">Opname bewaren</button></div><p id="micInfo" class="info" role="status"></p></div>
@@ -419,14 +429,14 @@ dialog h2{font-size:27px;margin-bottom:12px}
   <details id="dBlad"><summary>Titel en bladindeling</summary>
    <label for="titel">Titel</label><input type="text" id="titel">
    <label for="sub">Componist of ondertitel</label><input type="text" id="sub">
-   <label for="rijen">Rijen per blad</label><select id="rijen"><option>1<option selected>2<option>3</select>
-   <label for="maten">Maten per rij (leeg = automatisch)</label><input type="number" id="maten" min="1" max="64">
+   <div id="indeling"><label for="rijen">Rijen per blad</label><select id="rijen"><option>1<option selected>2<option>3</select>
+   <label for="maten">Maten per rij (leeg = automatisch)</label><input type="number" id="maten" min="1" max="64"></div>
   </details>
   <details id="dUit"><summary>Uitgebreide instellingen</summary>
    <h3>Geluid en weergave</h3>
    <label for="geluid">Ik hoor</label><select id="geluid"><option value="RL">Beide handen<option value="R">Alleen rechterhand<option value="L">Alleen linkerhand<option value="">Geen geluid</select>
    <label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="70">
-   <label for="weergave">Muziek tonen als</label><select id="weergave"><option value="auto">Automatisch<option value="bladen">A4-bladen<option value="door">Doorlopende strook</select>
+   <label for="weergave">Pianorol tonen als</label><select id="weergave"><option value="auto">Doorlopend<option value="bladen">Losse bladen<option value="door" hidden>Doorlopend</select>
    <label for="vooruit">Volgend blad alvast tonen</label><select id="vooruit"><option value="ja">Ja<option value="nee">Nee, hele bladen omslaan</select>
    <h3>Verdeling over de handen</h3>
    <label for="split">Bij splitsen: rechts vanaf deze toon</label><select id="split"></select>
@@ -449,10 +459,9 @@ dialog h2{font-size:27px;margin-bottom:12px}
 <main>
  <div id="vlak"><p id="leegmelding" hidden></p><div id="bladen"></div><div id="strook"></div></div>
  <div id="tel" hidden></div>
- <button id="vanaf" hidden></button>
  <p id="micMeld" role="status" hidden></p>
  <div id="boven">
-  <button id="wijze" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 2.500 8.500 7 13V9.800h12V7.200H7zM17 11l4.500 4.500L17 20v-3.200H5v-2.600h12z"/></svg><span></span></button>
+  <button id="wijze" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rol"/></svg><span></span></button>
   <button id="instel" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13c.04-.33.06-.66.06-1s-.02-.67-.07-1l2.1-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.5 1a7.3 7.3 0 0 0-1.7-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.42l-.37 2.65c-.62.25-1.18.58-1.7.98l-2.5-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64L4.6 11a7.9 7.9 0 0 0 0 2l-2.12 1.65a.5.5 0 0 0-.12.64l2 3.46c.13.22.39.3.6.22l2.5-1c.52.4 1.08.73 1.7.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65a7.3 7.3 0 0 0 1.7-.98l2.5 1c.22.08.47 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Instellingen</span></button>
   <button id="sluit" class="rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg><span>Sluiten</span></button>
  </div>
@@ -632,28 +641,32 @@ function teken(){
   const {noten,raster}=verwerk(tonen), klinkt=verwerk(horen).noten, eindNoten=laatsteNoot([...noten,...klinkt]);
   if(!noten.length){$('bladen').innerHTML=$('strook').innerHTML='';plek=[];stopSpelen();$('pdf').disabled=$('start').disabled=true;$('info').textContent='Er is niets te tonen. Zet bij minstens één partij Op het blad aan.';$('druk').disabled=true;return}
   const beginNoten=eersteNoot([...noten,...klinkt]), maten=zonderLeeg(maakMaten(eindNoten),beginNoten), laatste=maten[maten.length-1], eind=laatste.t+laatste.len;
-  const tk=tekens(noten,eind), kol=+$('rijen').value;
+  const tk=tekens(noten,eind), vraag=+$('rijen').value, gr=loop.tekenG=zelf()?+grootte:1;
   // Bereik: hele groepen van zwarte toetsen, altijd inclusief de centrale C.
   let lo=Math.min(60,...noten.map(n=>n.m)), hi=Math.max(64,...noten.map(n=>n.m));
   while(![1,6].includes(lo%12)) lo--; while(![3,10].includes(hi%12)&&!(hi%12===11||hi%12===4)) hi++;
   if(!isZwart(hi)) hi--;
-  const GAP=5, B=(190-GAP*(kol-1))/kol, NR=8;
+  const GAP=5, NR=8, breedte=k=>(190-GAP*(k-1))/k, ruim=b=>(b-NR-2*Math.min(7,b*.08)-2)/(hi-lo+2);
+  // Grotere muziek in Bladmuziek: grotere noten en zo nodig minder rijen per blad.
+  let grens=Math.min(1.7,ruim(breedte(vraag)))*gr, kol=vraag; while(gr>1&&kol>1&&ruim(breedte(kol))<grens*.97) kol--; if(gr===1) grens=1.7; else if(kol===1&&gr>1.3) grens=Math.max(grens,Math.min(2.6,ruim(190))); // extra groot vult de breedte
+  const B=breedte(kol);
   let STOK,U,RX,RY,DIK;
-  const maatvoering=b=>{STOK=Math.min(7,b*.08);U=Math.min(1.7,(b-NR-2*STOK-2)/(hi-lo+2));RX=U*.97;RY=U*.78;DIK=f(Math.max(.4,Math.min(.75,U*.47)))};
+  const maatvoering=b=>{STOK=Math.min(7,b*.08);U=Math.min(grens,ruim(b));RX=U*.97;RY=U*.78;DIK=f(Math.max(.4,Math.min(.75,U*.47)))};
   maatvoering(B); const klein_=U<1.1&&kol>1;
+  const midden=10+(kol===1&&gr>1?Math.max(0,(B-NR-2*STOK-2*RX-(hi-lo+2)*U)/2-NR/2):0);
   let TOP=36; const HOOG=238;
   // Automatisch aantal maten: snelste gangbare noten krijgen genoeg ruimte.
-  let n=Math.floor(+$('maten').value);
+  let n=Math.floor(+$('maten').value); if(n>0) n=Math.max(1,Math.round(n/gr));
   let perKwart; {
     const iv=[]; for(const h of 'RL'){const o=[...new Set(noten.filter(x=>x.h===h).map(x=>x.s))].sort((a,b)=>a-b); for(let i=1;i<o.length;i++) iv.push(o[i]-o[i-1])}
     iv.sort((a,b)=>a-b); const klein=iv.length?Math.max(.06,iv[Math.floor(iv.length*.05)]):1;
-    perKwart=Math.min(18,Math.max(6,(2*RY+1.9)/klein));
+    perKwart=Math.min(18*gr,Math.max(6*gr,(2*RY+1.9)/klein));
     const lang=[...maten].map(x=>x.len).sort((a,b)=>a-b)[maten.length>>1];
     if(!(n>0)) n=Math.max(1,Math.min(32,Math.floor(HOOG/(perKwart*lang))));
   }
   // Een opmaat komt extra op de eerste rij.
   const rijen=[]; for(let i=0;i<maten.length;){const k=n+(i===0&&maten[0].op?1:0);rijen.push(maten.slice(i,i+k));i+=k}
-  let S; const duur=r=>r[r.length-1].t+r[r.length-1].len-r[0].t, schaal=Math.min(30,HOOG/Math.max(...rijen.map(duur)));
+  let S; const duur=r=>r[r.length-1].t+r[r.length-1].len-r[0].t, schaal=Math.min(30*gr,HOOG/Math.max(...rijen.map(duur)));
   S=schaal; plek=[];
 
   const kop=(x,y,m,id)=>`<ellipse ${id!=null?`class="kop" data-id="${id}"`:''} cx="${f(x)}" cy="${f(y+(isZwart(m)?-1:1)*(RY+.1))}" rx="${f(RX)}" ry="${f(RY)}" fill="${isZwart(m)?'#000':'#fff'}" stroke="#000" stroke-width=".3"/>`;
@@ -689,7 +702,7 @@ function teken(){
   const titel=$('titel').value.trim(), sub=$('sub').value.trim(), aantal=Math.ceil(rijen.length/kol); let html='';
   for(let p=0;p<aantal;p++){
     let o=tekst(105,15,titel,p?4.8:6.5,'font-weight="700" text-anchor="middle"')+tekst(105,21.5,sub,3.4,'text-anchor="middle"');
-    for(let k=0;k<kol&&p*kol+k<rijen.length;k++) o+=tekenRij(rijen[p*kol+k],10+k*(B+GAP),p*kol+k===rijen.length-1,p,210,297);
+    for(let k=0;k<kol&&p*kol+k<rijen.length;k++) o+=tekenRij(rijen[p*kol+k],midden+k*(B+GAP),p*kol+k===rijen.length-1,p,210,297);
     const y=286;
     o+=lijn(13,y,20,y,.75)+kop(13,y,60)+tekst(22,y+1,'rechterhand, witte toets',2.8)
       +lijn(62,y,69,y,.75)+kop(69,y,61)+tekst(72.5,y+1,'linkerhand, zwarte toets',2.8)
@@ -699,7 +712,7 @@ function teken(){
   }
   // Doorlopende weergave: het hele stuk in één lange rij. Past grotere muziek niet in de breedte, dan groeit de ruimte tussen de noten mee.
   loop.strook=altijd=>{
-    maatvoering(190); TOP=8; const W=NR+2*STOK+RX*2+(hi-lo+2)*U+8, breed=W*1.3*96/25.4, ruimte=$('vlak').clientWidth;
+    grens=1.7; maatvoering(190); TOP=8; const W=NR+2*STOK+RX*2+(hi-lo+2)*U+8, breed=W*1.3*96/25.4, ruimte=$('vlak').clientWidth;
     const rek=inTheater()&&ruimte?grootte*Math.min(breed,ruimte)/Math.min(breed*grootte,ruimte):1; if(!altijd&&Math.abs(rek-loop.rek)<.01) return;
     loop.rek=rek; S=perKwart*rek; plek=plek.filter(q=>!q.door); const H=TOP+(eind-maten[0].t)*S+8, lang=tekenRij(maten,2,true,-1,W,H);
     if(!altijd) setTimeout(toonPassage); // de strook is opnieuw getekend
@@ -782,12 +795,34 @@ let grootte='1', geluidAan='RL'; // grootte geldt voor alle stukken
 let wijze=null; // 'zelf' of 'mee'; de laatste keuze wordt onthouden
 const zelf=()=>inTheater()&&document.body.classList.contains('zelf');
 // Automatisch: meespelen als doorlopende strook; zelf spelen staand per blad, liggend of met grotere noten doorlopend. Buiten het theater altijd de bladen, zoals in de PDF.
+// Hoeveel bladen Bladmuziek tegelijk toont; nooit meer dan het stuk heeft.
+let tegelijk='1'; const samen=()=>zelf()?Math.max(1,Math.min(+tegelijk,$('bladen').children.length)):1;
+// Andere grootte of andere weergave: bladen opnieuw indelen. De PDF houdt altijd de gewone indeling.
+function pasBlad(){if(stuk&&plek.length&&loop.tekenG!==(zelf()?+grootte:1))teken()}
+// Elk blad heeft een vaste plaats in beeld. Is zij op het volgende blad, dan maakt het uitgespeelde blad plaats voor een nieuw.
+function toonBladen(p){
+  const k=samen(), l=$('bladen').children, n=l.length; if(k<2) return;
+  const plaats=p.vel%k, mee=$('vooruit').value==='ja', m=loop.maten.find(m=>m.t>=p.t0-1e-6), net=mic.aan&&m&&loop.t<p.t0+m.len&&plek.find(q=>!q.door&&q.vel===p.vel)===p, zien=new Map();
+  for(let s=0;s<k;s++){
+    let q=mee?p.vel+(s-plaats+k)%k:p.vel-plaats+s;
+    if(mee&&net&&p.vel>0&&s===(p.vel-1)%k) q=p.vel-1; // laat de laatste noten nog één maat staan
+    if(q>=n){if(!mee)continue;q-=k} zien.set(q,s);
+  }
+  for(let q=0;q<n;q++){
+    const e=l[q], s=zien.get(q), aan=s!==undefined; if(e.classList.contains('inb')!==aan) e.classList.toggle('inb',aan); if(aan&&e.style.order!==String(s)) e.style.order=s;
+    e.classList.toggle('straks',aan&&q>p.vel&&s<plaats);
+  }
+}
 function toonWeergave(){
   const b=document.body.classList, v=$('vlak'), w=$('weergave').value;
-  b.toggle('staand',isStaand()); b.toggle('door',inTheater()&&(w==='auto'?!isStaand()||!zelf()||grootte!=='1':w==='door'));
+  b.toggle('staand',isStaand()); b.toggle('door',inTheater()&&!zelf()&&w!=='bladen');
   if(inTheater()){
     const hoog=(v.clientHeight-8)*210/297, breed=v.clientWidth-8;
-    document.body.style.setProperty('--blad',Math.floor(isStaand()||zelf()?Math.min(breed,hoog):Math.min(breed,900))+'px');
+    // Meerdere bladen tegelijk: kies de verdeling waarbij ze zo groot mogelijk zijn.
+    const k=samen(); b.toggle('multi',k>1); if(k>1){
+      let best=0, kolom=1; for(let c=1;c<=k;c++){const br=Math.min(v.clientWidth/c,v.clientHeight/Math.ceil(k/c)*210/297)-8;if(br>best+1){best=br;kolom=c}}
+      document.body.style.setProperty('--blad',Math.floor(best)+'px'); $('bladen').style.maxWidth=kolom*(Math.floor(best)+8)+4+'px';
+    }else{$('bladen').style.maxWidth='';document.body.style.setProperty('--blad',Math.floor(isStaand()||zelf()?Math.min(breed,hoog):Math.min(breed,900))+'px')}
   }
   if(plek.length&&b.contains('door')) loop.strook();
   plaatsLoper(); scrol(1);
@@ -906,7 +941,7 @@ function huidig(){
 }
 // Zet over het al gespeelde deel van dit blad hetzelfde deel van het volgende blad, op precies dezelfde plaats.
 function toonVooruit(p){
-  const h=inTheater()&&!p.door&&$('vooruit').value==='ja'&&loop.helft[p.vel], vel=$('bladen').children[p.vel];
+  const h=inTheater()&&!p.door&&samen()<2&&$('vooruit').value==='ja'&&loop.helft[p.vel], vel=$('bladen').children[p.vel];
   // Bij meespelen pas na één maat, zodat het niet verandert terwijl zij de laatste maat ervan nog leest.
   const nu=h&&loop.t>=(zelf()&&!mic.aan?h.t:Math.min(h.rustig,p.t1-1e-3))-1e-6; let d=$('vooruit_');
   if(!nu){if(d)d.remove();return} if(d&&d.parentNode===vel) return;
@@ -924,7 +959,7 @@ function plaatsLoper(){
   if(l.parentNode!==vel) vel.append(l);
   l.style.left=p.x1/p.W*100+'%'; l.style.width=(p.x2-p.x1)/p.W*100+'%';
   l.style.top=(p.top+(loop.t-p.t0)*p.S)/p.H*100+'%';
-  toonVooruit(p); if(zelf()) toonPlaats();
+  toonBladen(p); toonVooruit(p); if(zelf()) toonPlaats();
   const tel=$('tel'); tel.hidden=!(loop.aan&&loop.voor>0);
   if(!tel.hidden){const n=Math.ceil(loop.voor/loop.tel-1e-6);tel.textContent=(loop.tellen-n)%loop.per+1}
 }
@@ -934,6 +969,7 @@ function scrol(deel){
   const y=l.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop;
   const b=document.body.classList;
   if(inTheater()&&(b.contains('staand')||zelf())&&!b.contains('door')){ // omslaan per blad
+    if(samen()>1){v.scrollTop=0;loop.blad=null;loop.y=null;return}
     const top=l.parentNode.offsetTop-4; if(loop.blad!==l.parentNode||deel===1){v.scrollTop=top;loop.blad=l.parentNode} loop.y=null; return;
   }
   const doel=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,y-(zelf()&&!mic.aan?14:v.clientHeight*(b.contains('door')?.25:.33))));
@@ -942,55 +978,30 @@ function scrol(deel){
   loop.y+=(doel-loop.y)*deel; v.scrollTop=loop.y; loop.gezet=v.scrollTop; if(zelf()) toonPlaats();
 }
 
-/* ---------- Zelf spelen: bladeren zonder balk, geluid of tempo ---------- */
-const doorlopend=()=>document.body.classList.contains('door');
-// Plaats van elke maat in beeldpunten binnen de doorlopende weergave.
-function maatPlekken(){
-  const p=plek.find(p=>p.door), vel=$('strook').firstElementChild, y=t=>vel.offsetTop+(p.top+(t-p.t0)*p.S)/p.H*vel.offsetHeight;
-  return loop.maten.map(m=>({m,y:y(m.t),e:y(m.t+m.len)}));
-}
+/* ---------- Bladmuziek: bladeren zonder balk, geluid of tempo ---------- */
 function toonPlaats(){
-  const p=huidig(), v=$('vlak'); if(!p) return;
-  if(doorlopend()){
-    const m=[...loop.maten].reverse().find(m=>m.t<=loop.t+1e-6)||loop.maten[0];
-    $('plaats').textContent=m.op?'opmaat':`maat ${m.nr} van ${loop.maten[loop.maten.length-1].nr}`;
-    $('vorige').disabled=v.scrollTop<4; loop.klaar=$('volgende').disabled=v.scrollTop+v.clientHeight>=v.scrollHeight-4;
-  }else{
-    const n=$('bladen').children.length; $('plaats').textContent=`blad ${p.vel+1} van ${n}`;
-    $('vorige').disabled=p.vel===0&&!$('vooruit_'); loop.klaar=$('volgende').disabled=p.vel===n-1;
-  }
+  const p=huidig(); if(!p) return; const n=$('bladen').children.length, k=samen(), zien=[...$('bladen').children].map((e,i)=>e.classList.contains('inb')?i:-1).filter(i=>i>=0);
+  const a=k>1?Math.min(...zien):p.vel, b=k>1?Math.max(...zien):p.vel, rol=$('vooruit').value==='ja';
+  $('plaats').textContent=b>a?`blad ${a+1}–${b+1} van ${n}`:`blad ${a+1} van ${n}`;
+  $('vorige').disabled=k>1?(rol?p.vel===0:a===0):p.vel===0&&!$('vooruit_'); loop.klaar=$('volgende').disabled=b===n-1&&(k<2||!rol||p.vel+k>=n);
 }
 function blader(richting){
-  if(!zelf()||!plek.length) return; const v=$('vlak');
-  if(!doorlopend()){
-    // Per blad twee stappen: eerst komt links het volgende blad klaar te staan, daarna de rest.
-    const st=[]; for(const q of plek) if(!q.door){
-      if(!st.some(x=>x.vel===q.vel)) st.push({vel:q.vel,t:q.t0});
-      const h=loop.helft[q.vel]; if(h&&$('vooruit').value==='ja'&&!st.some(x=>x.t===h.t)&&h.t>=q.t0-1e-6&&h.t<q.t1-1e-6) st.push({vel:q.vel,t:h.t});
-    }
-    let i=st.length-1; while(i>0&&st[i].t>loop.t+1e-6) i--;
-    const x=st[i+richting]; if(!x) return;
-    loop.t=x.t; plaatsLoper(); scrol(1); return;
+  if(!zelf()||!plek.length) return; if(!mic.aan) document.body.classList.remove('balk'); const k=samen(), rol=$('vooruit').value==='ja', st=[];
+  // Eén blad: eerst komt links het volgende blad klaar te staan, daarna de rest. Meer bladen: per blad, of alles tegelijk.
+  for(const q of plek) if(!q.door){
+    if(!st.some(x=>x.vel===q.vel)&&(k<2||rol||q.vel%k===0)) st.push({vel:q.vel,t:q.t0});
+    const h=k<2&&loop.helft[q.vel]; if(h&&rol&&!st.some(x=>x.t===h.t)&&h.t>=q.t0-1e-6&&h.t<q.t1-1e-6) st.push({vel:q.vel,t:h.t});
   }
-  // De eerste maat die niet geheel in beeld was, komt bovenaan; er valt dus niets weg.
-  const l=maatPlekken(), top=v.scrollTop, h=v.clientHeight;
-  const x=richting>0?l.find(x=>x.e>top+h+1):l.find(x=>x.y>=top-h+28);
-  if(x&&(richting>0?x.y>top+30:x.y<top-2)){loop.t=x.m.t;plaatsLoper();scrol(1)} else v.scrollTop=top+richting*h*.8;
+  let i=st.length-1; while(i>0&&st[i].t>loop.t+1e-6) i--;
+  const x=st[i+richting]; if(!x||richting>0&&$('volgende').disabled) return;
+  loop.t=x.t; plaatsLoper(); scrol(1);
 }
-let veegKlok=0;
-// Zelf gescrold in de doorlopende weergave: onthoud de bovenste maat.
-$('vlak').addEventListener('scroll',()=>{
-  if(!zelf()||!doorlopend()||Math.abs($('vlak').scrollTop-(loop.gezet??-9))<2) return;
-  if(mic.aan&&mic.hand!==Infinity) mic.hand=performance.now()+500; clearTimeout(veegKlok); veegKlok=setTimeout(()=>{
-    if(!zelf()||!doorlopend()||!plek.length) return; const top=$('vlak').scrollTop, l=maatPlekken();
-    loop.gezet=top; const lijn=top+(mic.aan?$('vlak').clientHeight*.25:0); loop.t=(l.find(x=>x.y>=lijn-2)||l[l.length-1]).m.t; plaatsLoper(); straks();
-  },150);
-});
 function zetWijze(w){
-  if(loop.aan) stopSpelen(); micStop(true);
-  if(w==='zelf') $('knoppen').insertBefore($('micKnop'),$('vorige')); else $('boven').prepend($('micKnop')); wijze=w; schrijf('wijze',w); bied(null); loop.klaar=false;
-  document.body.classList.toggle('zelf',w==='zelf'); $('wijze').lastElementChild.textContent=w==='zelf'?'Meespelen':'Zelf spelen';
-  slot(w==='zelf'); zetKnop(); toonWeergave(); micWil();
+  rolStop(); if(loop.aan) stopSpelen(); micStop(true);
+  document.body.classList.remove('balk');
+  if(w==='zelf') $('knoppen').insertBefore($('micKnop'),$('vorige')); else $('boven').prepend($('micKnop')); wijze=w; schrijf('wijze',w); loop.klaar=false;
+  document.body.classList.toggle('zelf',w==='zelf'); $('wijze').lastElementChild.textContent=w==='zelf'?'Pianorol':'Bladmuziek'; $('wijze').querySelector('use').setAttribute('href',w==='zelf'?'#i-rol':'#i-boek');
+  slot(w==='zelf'); zetKnop(); pasBlad(); toonWeergave(); micWil();
 }
 
 /* ---------- Meeluisteren: volgt waar zij is, door het geluid met de verwachte noten te vergelijken ---------- */
@@ -1013,7 +1024,7 @@ function maakOor(tempo,n){ // geluid naar sterkte per halve toon
 }
 function maakVolger(noten,maten,begin,eind,kwart,N){
   // Veel gokpunten schuiven elk in een eigen tempo door het stuk; wat past bij het geluid, blijft over.
-  const P={beta:3,lek:.12,mid:.2,breed:.05,jit:.05,vlug:.7,grens:.35,terug:3};
+  const P={beta:3,lek:.12,mid:.2,breed:.05,jit:.05,vlug:.7,grens:.35,terug:3,zeker:.5,nieuw:.02};
   const CEL=12, nc=Math.ceil((eind-begin)*CEL)+2, beeld=new Float32Array(nc*TONEN), norm=(v,o=0)=>{let s=0;for(let k=0;k<TONEN;k++)s+=v[o+k]**2;s=Math.sqrt(s)||1;for(let k=0;k<TONEN;k++)v[o+k]/=s};
   for(const n of noten){
     const q=kwart(n.s), c0=Math.max(0,Math.round((n.s-begin)*CEL));
@@ -1031,11 +1042,26 @@ function maakVolger(noten,maten,begin,eind,kwart,N){
   for(const x of slag){for(let k=0;k<TONEN;k++)x.v[k]=Math.sqrt(x.v[k]);norm(x.v)} slag.push({t:eind,v:new Float32Array(TONEN)});
   let pos=new Float64Array(N), v=new Float64Array(N), i_=new Int32Array(N), wt=new Float64Array(N), rust=new Float64Array(N), g=new Float64Array(N).fill(1/N);
   let zaad=12345; const rnd=()=>{zaad=(zaad*1664525+1013904223)>>>0;return zaad/2**32}, gaus=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.2832*rnd());
-  const V={plek:begin,zeker:0,tempo:1,stil:true,lijkt:0,begonnen:false}; let oud=[], ruis=null, hard=0, lang=0, kort=0, kwijt=0;
+  const ZOEK=2, V={plek:begin,zeker:0,tempo:1,stil:true,lijkt:0,goed:false,hint:false,tijd:0}; let anker=begin, stilte_=0, raakt=0, mis=0, oud=[], ruis=null, hard=0, kort=0;
   const volgende=t=>{let a=0,b=slag.length-1;while(a<b){const m=a+b>>1;if(slag[m].t>=t-1e-6)b=m;else a=m+1}return a};
-  V.zet=(t,vers)=>{if(vers){V.begonnen=false;V.tempo=1;lang=kort=V.lijkt=0}const i=volgende(t);for(let j=0;j<N;j++){pos[j]=Math.min(t,slag[i].t)-1e-4;v[j]=V.begonnen?V.tempo*Math.exp(gaus()*.2):Math.exp(gaus()*.3-.1);i_[j]=i;wt[j]=0;rust[j]=0;g[j]=1/N}V.plek=t;kwijt=0;kort=lang};
-  V.zet(begin);
-  V.hoor=({toon,snel,sterk},dt)=>{
+  // Zoeken rond de rode balk: de meeste gokpunten op de balk zelf, de rest tot twee maten ervoor en erna.
+  // Speelt zij al even, dan kan zij verder zijn; het gebied vooruit groeit dan mee.
+  const maatDuur=t=>(maten.find(m=>m.t+m.len>t+1e-6)||maten[maten.length-1]).len;
+  const zaai=j=>{
+    const md=maatDuur(anker), later=V.tijd*1.2/kwart(anker), van=anker-ZOEK*md, tot=anker+ZOEK*md+Math.min(5*md,later); let i=volgende(anker), t=anker;
+    if(rnd()<(V.tijd<.5?.5:.15)) t=Math.min(t,slag[i].t);
+    else for(let k=0;k<8;k++){
+      const a=volgende(Math.max(begin,van)), b=Math.max(a,volgende(Math.min(eind-.01,tot))-1); i=a+(rnd()*(b-a+1)|0); t=slag[i].t;
+      const ver=t<anker?anker-t:Math.max(0,t-anker-later); if(rnd()<Math.exp(-ver/md/1.2)) break;
+    }
+    pos[j]=Math.max(begin,Math.min(t,slag[i].t)-1e-4); i_[j]=i; v[j]=Math.exp(gaus()*.3-.1); rust[j]=0;
+  };
+  V.zet=(t,vers)=>{
+    anker=t; V.plek=t; V.tijd=mis=raakt=0; if(vers){V.goed=false;V.tempo=1;kort=V.lijkt=0}
+    for(let j=0;j<N;j++){zaai(j);if(!vers){i_[j]=volgende(t);pos[j]=Math.min(t,slag[i_[j]].t)-1e-4;v[j]=V.tempo*Math.exp(gaus()*.2)}g[j]=1/N}
+  };
+  V.zet(begin,true);
+  V.hoor=({toon,snel,sterk},dt,beeld_)=>{
     if(ruis===null) ruis=Math.min(sterk,.002); hard=Math.max(sterk,hard*(1-.03*dt)); ruis=Math.min(ruis*(1+.03*dt)+1e-7,Math.max(sterk,1e-5),hard*.03); // langzaam omhoog, direct omlaag
     V.stil=sterk<Math.max(.0004,ruis*3);
     const s=Float32Array.from(toon), m=[...s].sort((a,b)=>a-b)[TONEN*.4|0]; for(let k=0;k<TONEN;k++) s[k]=Math.max(0,s[k]-m);
@@ -1063,17 +1089,24 @@ function maakVolger(noten,maten,begin,eind,kwart,N){
     }
     if(!(som>0)){g.fill(1/N);som=1}
     let n2=0; for(let j=0;j<N;j++){g[j]/=som;n2+=g[j]**2}
-    if(!V.stil){kort+=(gem-kort)*Math.min(1,dt/.8);lang+=(gem-lang)*Math.min(1,dt/(gem>lang?2:20));kwijt=kort<lang*.72?kwijt+dt:0}
+    if(!V.stil){kort+=(gem-kort)*Math.min(1,dt/.8);}
     // Waar ligt het zwaartepunt? Blijf bij de huidige plek zolang daar genoeg gewicht zit.
     const bak=new Map(); for(let j=0;j<N;j++){const b=Math.floor(pos[j]);bak.set(b,(bak.get(b)||0)+g[j])}
     let top=-1,bi=0; for(const [b,x] of bak){const y=x+(bak.get(b-1)||0)+(bak.get(b+1)||0)+(Math.abs(b-V.plek)<4?.25:0);if(y>top){top=y;bi=b}}
     let w=0,pp=0,vv=0; for(let j=0;j<N;j++) if(pos[j]>=bi-1&&pos[j]<bi+2){w+=g[j];pp+=g[j]*pos[j];vv+=g[j]*Math.log(v[j])}
-    V.plek=pp/w; V.tempo=Math.exp(vv/w); V.zeker=w; V.lijkt=kort; V.kwijt=kwijt; V.kracht=kracht; if(V.plek>slag[0].t+.01) V.begonnen=true;
+    V.plek=pp/w; V.tempo=Math.exp(vv/w); V.zeker=w; V.lijkt=kort; V.kracht=kracht;
+    // Pas bewegen als de plek even zeker is; anders rond de balk blijven zoeken.
+    stilte_=V.stil?stilte_+dt:0; raakt=w>.6&&kort>.58&&!V.stil?raakt+dt:0; mis=kort<.5&&!V.stil?mis+dt:0;
+    if(V.goed){if(mis>1){V.goed=false;anker=beeld_??V.plek;V.tijd=mis=raakt=0}}
+    else if(raakt>P.zeker){V.goed=true;V.hint=false;mis=0}
+    else{
+      if(beeld_!=null) anker=beeld_; if(!V.stil) V.tijd+=dt;
+      if(stilte_>1.5&&V.tijd||V.tijd>12){V.hint=V.tijd>12;V.tijd=0;kort=0;for(let j=0;j<N;j++){zaai(j);g[j]=1/N}return V}
+    }
     if(n2>2/N){ // hertrekken
       const a=[pos,v,i_,wt,rust].map(x=>x.slice()), u0=rnd()/N; let c=g[0],j=0;
       for(let k=0;k<N;k++){const u=u0+k/N;while(u>c&&j<N-1)c+=g[++j];pos[k]=a[0][j];v[k]=a[1][j];i_[k]=a[2][j];wt[k]=a[3][j];rust[k]=a[4][j]} g.fill(1/N);
-      // Kwijt: zoek ook bij het begin van de maten in de buurt, zoals na een sprong terug.
-      if(kwijt>1.5){const mi=maten.findIndex(m=>m.t+m.len>V.plek);for(let k=0;k<N*.06;k++){const j=rnd()*N|0,m=maten[Math.max(0,Math.min(maten.length-1,mi-10+(rnd()*16|0)))],i=volgende(m.t);pos[j]=Math.max(begin,slag[i].t-.01);i_[j]=i;rust[j]=0;v[j]=V.tempo}}
+      if(!V.goed&&!V.stil) for(let k=0;k<N*P.nieuw;k++) zaai(rnd()*N|0);
     }
     return V;
   };
@@ -1088,13 +1121,13 @@ function micKnop(){
   k.setAttribute('aria-pressed',mic.aan); document.body.classList.toggle('mic',mic.aan);
 }
 async function micStart(){
-  if(mic.aan||!inTheater()||!plek.length) return; if(loop.aan) stopSpelen(); bied(null); const beurt=++mic.beurt; stopLuister(); opnameStil();
+  if(mic.aan||!inTheater()||!plek.length) return; if(loop.aan) stopSpelen(); const beurt=++mic.beurt; stopLuister(); opnameStil();
   if(!navigator.mediaDevices){micMeld('De microfoon werkt niet in deze browser. Open de app in Chrome.');return}
   let stroom; try{stroom=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){if(beurt===mic.beurt)micMeld(e.name==='NotAllowedError'?'De app mag de microfoon niet gebruiken. Sta de microfoon toe bij de instellingen van de browser of de app.':e.name==='NotFoundError'?'Er is geen microfoon gevonden.':'De microfoon kan niet worden gestart. Sluit andere apps die de microfoon gebruiken.',9000);return}
   if(beurt!==mic.beurt||!inTheater()||document.hidden){for(const s of stroom.getTracks())s.stop();return}
   const ctx=new AudioContext(), a=ctx.createAnalyser(), n=2**Math.round(Math.log2(ctx.sampleRate*.17)), bronknoop=ctx.createMediaStreamSource(stroom); a.fftSize=n; bronknoop.connect(a); ctx.resume().catch(()=>{});
-  Object.assign(mic,{aan:true,stroom,ctx,bronknoop,a,x:new Float32Array(n),lang:maakOor(ctx.sampleRate,n),kort:maakOor(ctx.sampleRate,n/2),bron:null,toen:performance.now(),teken:performance.now(),hand:0,sprong:0,som:0,tijd:0,mis:0,goed:false,getoond:false,zoekt:false});
+  Object.assign(mic,{aan:true,stroom,ctx,bronknoop,a,x:new Float32Array(n),lang:maakOor(ctx.sampleRate,n),kort:maakOor(ctx.sampleRate,n/2),bron:null,toen:performance.now(),teken:performance.now(),hand:0,sprong:0,som:0,tijd:0,goed:false,vers:false,zoekt:false});
   stroom.getTracks()[0].onended=()=>{if(mic.stroom===stroom){micStop();micMeld('De microfoon is gestopt.')}};
   if(lees('opnemen')==='aan'&&window.MediaRecorder) try{
     const r=mic.rec=new MediaRecorder(stroom), d=[]; r.ondataavailable=e=>d.push(e.data); r.onstop=()=>{if(d.length){mic.opname=new Blob(d,{type:r.mimeType});toonOpname()}}; r.start();
@@ -1116,22 +1149,20 @@ function micHoor(){
     const alle=pas?uitvoer.noten.filter(n=>n.s>=pas.van-1e-6&&n.s<pas.tot-1e-6):uitvoer.noten, l=alle.filter(n=>mic.keuze.includes(n.h));
     mic.V=maakVolger(l.length?l:alle,loop.maten.filter(m=>!pas||m.t>=pas.van-1e-6&&m.t<pas.tot-1e-6),pas?pas.van:loop.begin,pas?pas.tot:loop.eind,kwartDuur,mic.n); mic.gezet=null;
   }
-  if(mic.gezet!==loop.t){mic.V.zet(loop.t,mic.gezet!==null);mic.gezet=loop.t;mic.goed=false;mic.mis=0} // zelf gebladerd of geveegd
+  if(mic.gezet!==loop.t){mic.V.zet(loop.t,true);mic.gezet=loop.t;mic.goed=false} // zelf gebladerd, geveegd of een maat aangetikt
   if(pas&&mic.goed&&mic.V.plek>pas.tot-.12){mic.V.zet(pas.van);mic.gezet=loop.t=pas.van;plaatsLoper();scrol(1)} // het stukje is uit: terug naar het begin
   mic.a.getFloatTimeDomainData(mic.x); const a=mic.lang(mic.x), b=mic.kort(mic.x.subarray(mic.x.length/2));
-  const V=mic.V.hoor({toon:a.toon,snel:b.toon,sterk:b.sterk},dt); mic.goed=V.begonnen&&V.zeker>.45&&V.lijkt>(mic.goed?.5:.58);
-  // Praten of een ander stuk past nergens bij: begin dan opnieuw te luisteren vanaf de plek in beeld.
-  mic.mis=mic.goed?0:mic.mis+dt; if(!mic.goed&&V.begonnen&&(mic.mis>(mic.getoond?8:2.5)||V.stil&&mic.mis>1.5)){V.zet(loop.t,true);mic.mis=0}
-  if(mic.goed) mic.getoond=true;
-  mic.zoekt=V.begonnen&&!V.stil&&!mic.goed; if(mic.goed&&!V.stil&&V.plek<loop.eind-.5){mic.som+=V.tempo*dt;mic.tijd+=dt} micKnop();
+  const V=mic.V.hoor({toon:a.toon,snel:b.toon,sterk:b.sterk},dt,loop.t); if(V.goed&&!mic.goed) mic.vers=true; mic.goed=V.goed;
+  if(V.hint){V.hint=false;micMeld('Ik vind de plek niet. Tik op de maat waar u speelt.')}
+  mic.zoekt=!V.stil&&!V.goed&&V.tijd>1.5; if(mic.goed&&!V.stil&&V.plek<loop.eind-.5){mic.som+=V.tempo*dt;mic.tijd+=dt} micKnop();
   mic.traag=mic.traag*.95+(performance.now()-nu)*.05; if(mic.traag>22&&mic.n>1000){mic.n=1000;mic.bron=null}
 }
 function micTeken(nu){
   if(!mic.aan) return; requestAnimationFrame(micTeken); const dt=Math.min(.1,Math.max(0,(nu-mic.teken)/1000)), V=mic.V; mic.teken=nu;
   if(!V||!mic.goed||nu<mic.hand||mic.gezet!==loop.t) return;
   const d=Math.min(loop.eind-.01,V.plek+(V.stil?0:.12*V.tempo/kwartDuur(V.plek)))-loop.t; let t=loop.t;
-  if(Math.abs(d)>6){mic.sprong+=dt;if(mic.sprong<1.2||V.lijkt<.6)return;t=V.plek}
-  else{mic.sprong=0;if(d<-1.5)t+=d*(1-Math.exp(-dt*3));else if(d>0)t+=d*(1-Math.exp(-dt*5))} // kleine stapjes terug niet tonen
+  if(Math.abs(d)>6){mic.sprong+=dt;if(!mic.vers&&(mic.sprong<1.2||V.lijkt<.6))return;t=V.plek}
+  else{mic.sprong=0;mic.vers=false;if(d<-1.5)t+=d*(1-Math.exp(-dt*3));else if(d>0)t+=d*(1-Math.exp(-dt*5))} // kleine stapjes terug niet tonen
   if(mic.pas) t=Math.min(t,mic.pas.tot-.01);
   if(t!==loop.t){mic.gezet=loop.t=Math.max(loop.begin,t);plaatsLoper()} scrol(mic.sprong?1:1-Math.exp(-dt*5));
 }
@@ -1193,7 +1224,7 @@ function uitTheater(){
 }
 function sluitTheater(){
   micStop(true); opnameStil(); micMeld('');
-  document.body.classList.remove('vol','paneel','rust','zelf'); if($('vooruit_'))$('vooruit_').remove(); bied(null); stopLuister(); stopSpelen(); toonWeergave();
+  document.body.classList.remove('vol','paneel','rust','zelf','balk','multi'); $('bladen').style.maxWidth=''; pasBlad(); if($('vooruit_'))$('vooruit_').remove(); stopLuister(); stopSpelen(); toonWeergave();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function paneel(open){stopLuister();document.body.classList.toggle('paneel',open);wakker();toonWeergave();if(open)document.querySelector('aside').scrollTop=0;(open?$('klaar'):$('instel')).focus({preventScroll:true})}
@@ -1207,9 +1238,11 @@ async function slot(aan){
 }
 // Ander tabblad of scherm uit: pauzeren.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopLuister();if(loop.aan)stopSpelen()}if(zelf())slot(!document.hidden)});
-function stopSpelen(uitklinken){loop.aan=loop.vast=false;if(!uitklinken)stilte();loop.voor=0;zetKnop();slot(zelf()||mic.aan);$('tel').hidden=true}
+// Een knop of tik stopt ook het uitrollen na een veeg.
+const rolStop=()=>{if(greep.rol){cancelAnimationFrame(greep.rol);greep.rol=0}};
+function stopSpelen(uitklinken){rolStop();loop.aan=loop.vast=false;if(!uitklinken)stilte();loop.voor=0;zetKnop();slot(zelf()||mic.aan);$('tel').hidden=true}
 async function startPauze(){
-  if(!stuk||!plek.length||zelf()) return; bied(null); stopLuister(); if(mic.aan) schrijf('micMee','uit'); micStop(true); opnameStil();
+  if(!stuk||!plek.length||zelf()) return; stopLuister(); if(mic.aan) schrijf('micMee','uit'); micStop(true); opnameStil();
   if(loop.aan){stopSpelen();return}
   if(loop.t>=loop.eind-1e-6) loop.t=vooraan();
   if($('aftel').checked){
@@ -1222,7 +1255,7 @@ async function startPauze(){
   if(!loop.aan||beurt!==loop.beurt) return; // intussen gepauzeerd
   loop.vorig=performance.now(); requestAnimationFrame(x=>tik(x,beurt));
 }
-// Meespelen met de vinger: vasthouden pauzeert zolang zij het scherm aanraakt, vegen schuift door de muziek.
+// Pianorol met de vinger: vasthouden pauzeert zolang zij het scherm aanraakt, vegen schuift door de muziek.
 // Na loslaten speelt de muziek verder vanaf de plek onder de balk. Een korte tik blijft een gewone tik.
 const greep={id:null,y:0,y0:0,veeg:false,snel:0,toen:0,klok:0,rol:0,klaar:0};
 function zetVast(){if(loop.aan&&!loop.vast){loop.vast=true;loop.beurt=(loop.beurt||0)+1;stilte()}}
@@ -1245,7 +1278,7 @@ $('vlak').addEventListener('pointerdown',e=>{
 });
 addEventListener('pointermove',e=>{
   if(e.pointerId!==greep.id) return;
-  if(!greep.veeg){if(Math.abs(e.clientY-greep.y0)<10) return; greep.veeg=true; greep.y=e.clientY; greep.toen=e.timeStamp; bied(null); zetVast(); return}
+  if(!greep.veeg){if(Math.abs(e.clientY-greep.y0)<10) return; greep.veeg=true; greep.y=e.clientY; greep.toen=e.timeStamp; zetVast(); return}
   const d=e.clientY-greep.y, dt=Math.max(1,e.timeStamp-greep.toen); if(!d) return;
   zetVast(); greep.snel=greep.snel*.5+d/dt*.5; greep.y=e.clientY; greep.toen=e.timeStamp; schuif(d);
 });
@@ -1262,19 +1295,22 @@ addEventListener('pointerup',greepLos); addEventListener('pointercancel',greepLo
 // De klik die na vasthouden of vegen komt, is geen tik.
 $('vlak').addEventListener('click',e=>{if(performance.now()-greep.klaar<350){e.stopImmediatePropagation();e.preventDefault()}},true);
 $('vlak').addEventListener('contextmenu',e=>{if(inTheater())e.preventDefault()});
-// Tik tijdens pauze: bied aan om bij die maat te beginnen; verplaats niets ongevraagd.
-let vanafMaat=null;
-function bied(m){vanafMaat=m;$('vanaf').hidden=!m;if(m)$('vanaf').textContent=m.op?'Begin bij de opmaat':'Begin bij maat '+m.nr}
+// Tik op een maat: daar komt de balk te staan.
 function kiesPlek(e){
-  bied(null); const svg=e.target.closest('svg'); if(!svg) return;
+  const svg=e.target.closest('svg'); if(!svg) return null;
   const b=svg.getBoundingClientRect(), door=!svg.classList.contains('blad'), blad=door?-1:[...$('bladen').children].indexOf(svg.parentNode);
   const o=!door&&$('vooruit_')&&$('vooruit_').getBoundingClientRect(), vel=o&&e.clientX<o.right&&e.clientY>=o.top&&e.clientY<o.bottom?blad+1:blad;
   for(const p of plek) if(p.vel===vel){
     const x=(e.clientX-b.left)/b.width*p.W, y=(e.clientY-b.top)/b.height*p.H, t=p.t0+(y-p.top)/p.S;
     if(x<p.x1-10||x>p.x2||t<p.t0-.3||t>=p.t1) continue;
     const m=[...loop.maten].reverse().find(m=>m.t<=Math.max(t,p.t0)+1e-6);
-    bied(m); return;
+    return m;
   }
+  return null;
+}
+function zetBalk(m){
+  rolStop(); stilte(); loop.t=loop.gepland=m.t; loop.ronde=null; loop.voor=0; loop.klaar=false; document.body.classList.add('balk');
+  if(!zelf()) zetKnop(); toonTempo(); plaatsLoper(); scrol(1); straks();
 }
 
 /* ---------- Instellingen per stuk ---------- */
@@ -1502,29 +1538,29 @@ const icoon=id=>{const e=document.querySelector('#'+id+' svg');return e?e.outerH
 const GIDS=[
  {k:'Muziek toevoegen',p:()=>'<span class="d">+ Muziek toevoegen</span>',
   t:['Tik bij Mijn muziek op <b>+ Muziek toevoegen</b>.','Kies een of meer bestanden. De naam eindigt op <b>.mid</b>.','De stukken blijven in de lijst staan. U hoeft ze maar één keer toe te voegen.']},
- {k:'Een stuk openen',p:()=>'<span class="d">Zelf spelen</span><span>Meespelen</span>',
-  t:['Tik in de lijst op de naam van het stuk.','De eerste keer kiest u <b>Zelf spelen</b> of <b>Meespelen</b>. De app onthoudt dit.','Wisselen kan altijd met de knop rechtsboven.','Met <b>Sluiten</b> gaat u terug naar de lijst. De app onthoudt waar u was.']},
- {k:'Zelf spelen',p:()=>`<span>${icoon('begin')}Begin</span><span>${icoon('vorige')}Vorige</span><span class="g">${icoon('volgende')}Volgende</span>`,
-  t:['U speelt in uw eigen tempo. Er klinkt geen geluid.','Tik op <b>Volgende</b> om verder te gaan en op <b>Vorige</b> om terug te gaan.','Met <b>Begin</b> gaat u naar de eerste maat.']},
- {k:'Meespelen',p:()=>`<span>${icoon('trager')}Langzamer</span><span class="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start</span><span>${icoon('sneller')}Sneller</span>`,
-  t:['Tik op <b>Start</b>. De app telt af en speelt de muziek. De balk wijst aan waar u bent.','De knoppen verdwijnen vanzelf. <b>Tik op het blad</b> om ze weer te zien, bijvoorbeeld voor <b>Pauze</b>.','<b>Houd het blad ingedrukt</b> om even te pauzeren. Laat los en de muziek gaat verder.','<b>Veeg omhoog of omlaag</b> om vooruit of terug te gaan. De muziek speelt verder vanaf die plek.']},
+ {k:'Een stuk openen',p:()=>'<span class="d"><svg viewBox="0 0 24 24"><use href="#i-boek"/></svg>Bladmuziek</span><span style="--balk:var(--hoofd)"><svg viewBox="0 0 24 24"><use href="#i-rol"/></svg>Pianorol</span>',
+  t:['Tik in de lijst op de naam van het stuk.','De eerste keer kiest u <b>Bladmuziek</b> of <b>Pianorol</b>. De app onthoudt dit.','Wisselen kan altijd met de knop rechtsboven.','Met <b>Sluiten</b> gaat u terug naar de lijst. De app onthoudt waar u was.']},
+ {k:'Bladmuziek',p:()=>`<span>${icoon('begin')}Begin</span><span>${icoon('vorige')}Vorige</span><span class="g">${icoon('volgende')}Volgende</span>`,
+  t:['U ziet hele bladen en speelt in uw eigen tempo. Er klinkt geen geluid.','Tik op <b>Volgende</b> om verder te gaan en op <b>Vorige</b> om terug te gaan.','Met <b>Begin</b> gaat u naar de eerste maat.','Bij <b>Instellingen</b> kiest u of u 1, 2 of 4 bladen tegelijk ziet.']},
+ {k:'Pianorol',p:()=>`<span>${icoon('trager')}Langzamer</span><span class="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start</span><span>${icoon('sneller')}Sneller</span>`,
+  t:['Tik op <b>Start</b>. De app telt af en speelt de muziek. De balk wijst aan waar u bent.','De knoppen verdwijnen vanzelf. <b>Tik op het blad</b> om ze weer te zien, bijvoorbeeld voor <b>Pauze</b>.','<b>Houd het blad ingedrukt</b> om even te pauzeren. Laat los en de muziek gaat verder.','<b>Veeg omhoog of omlaag</b> om vooruit of terug te gaan. De muziek speelt verder vanaf die plek.','Staat de muziek stil? <b>Tik op een maat</b> om daar te beginnen.']},
  {k:'Instellingen',p:()=>`<span>${icoon('instel')}Instellingen</span><span>Normaal</span><span class="r">Groot</span><span>Extra groot</span>`,
-  t:['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Bij <b>Grootte van de muziek</b> maakt u de noten groter.','Bij Meespelen kiest u ook het tempo, het geluid en het aftellen.','Tik op <b>Klaar</b> als u klaar bent.']},
+  t:['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Bij <b>Grootte van de muziek</b> maakt u de noten groter. Bij Bladmuziek past er dan minder op een blad.','Bij Pianorol kiest u ook het tempo, het geluid en het aftellen.','Tik op <b>Klaar</b> als u klaar bent.']},
  {k:'PDF en afdrukken',p:()=>'<span class="d">Opslaan als PDF</span><span>Afdrukken</span>',
   t:['Tik in de lijst op <b>PDF</b> naast het stuk.','Kies <b>Opslaan als PDF</b> of <b>Afdrukken</b>.','Onder <b>Titel en bladindeling</b> past u de titel en het aantal rijen aan.']},
  {k:'Nieuwe muziek zoeken',p:()=>'<span>Nieuwe muziek zoeken</span><span class="d">Toevoegen</span>',
   t:['Tik bij Mijn muziek op <b>Nieuwe muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
  {k:'De app laten meeluisteren',p:()=>`<span class="g">${icoon('micKnop')}Luistert</span><span>${icoon('volgende')}Volgende</span>`,
-  t:['Tik op <b>Microfoon</b>. Bij <b>Zelf spelen</b> staat die knop onderaan, bij <b>Meespelen</b> bovenaan. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','Speel vanaf de rode balk. De muziek schuift mee in uw tempo en slaat vanzelf om.','De app speelt dan zelf geen geluid. Met <b>Start</b> speelt de app weer zelf, zonder microfoon.','Stopt u even, dan wacht de app. Is de app de plek kwijt, veeg dan naar de juiste maat of tik op <b>Begin</b>.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
+  t:['Tik op <b>Microfoon</b>. Bij <b>Bladmuziek</b> staat die knop onderaan, bij <b>Pianorol</b> bovenaan. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','<b>Tik op de maat</b> waar u wilt beginnen. De rode balk komt daar te staan.','Speel vanaf de rode balk of net ervoor of erna. De muziek schuift mee in uw tempo en slaat vanzelf om.','De app speelt dan zelf geen geluid. Met <b>Start</b> speelt de app weer zelf, zonder microfoon.','Stopt u even, dan wacht de app. Is de app de plek kwijt, tik dan op de maat waar u speelt.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
  {k:'Een stukje oefenen',p:()=>'<span>Van maat 5</span><span>tot en met 8</span><span class="d">Aan</span>',
-  t:['Kies <b>Meespelen</b> en open <b>Instellingen</b>.','Zet <b>Een stukje herhalen</b> aan en kies de eerste en de laatste maat.','Tik op <b>Klaar</b> en op <b>Start</b>. Het groene deel wordt steeds herhaald.','Zet het tempo lager om rustig te oefenen. Zet herhalen weer uit om het hele stuk te spelen.']},
+  t:['Kies <b>Pianorol</b> en open <b>Instellingen</b>.','Zet <b>Een stukje herhalen</b> aan en kies de eerste en de laatste maat.','Tik op <b>Klaar</b> en op <b>Start</b>. Het groene deel wordt steeds herhaald.','Zet het tempo lager om rustig te oefenen. Zet herhalen weer uit om het hele stuk te spelen.']},
  {k:'Partijen kiezen',p:()=>'<span>Luister</span><span>Op het blad</span><span>Hoorbaar</span>',
   t:['Sommige stukken hebben meer partijen dan u met twee handen kunt spelen.','Open <b>Instellingen</b> en daarna <b>Muziekpartijen aanpassen</b>.','Tik op <b>Luister</b> om een partij te horen.','Zet <b>Op het blad</b> uit als u die partij niet wilt zien. Zet <b>Hoorbaar</b> uit als u hem niet wilt horen.']},
  {k:'Muziek ordenen',p:()=>'<span class="r">★ Favorieten</span><span>Wijzig</span>',
   t:['Tik op de <b>ster</b> om een stuk favoriet te maken.','Met <b>Wijzig</b> past u de naam aan en kiest u een of meer mappen, bijvoorbeeld Kerst.','Met de knoppen boven de lijst ziet u alleen de favorieten of één map. Bij <b>Mappen beheren</b> kunt u mappen hernoemen of verwijderen.','Een stuk weghalen kan ook bij <b>Wijzig</b>. Het blijft nog 30 dagen staan bij <b>Onlangs verwijderd</b>, onder de lijst.']},
  {k:'Reservekopie',p:()=>'<span>Reservekopie maken</span>',
   t:['Uw muziek staat alleen op dit apparaat. Maak daarom af en toe een reservekopie.','Tik onder de lijst op <b>Reservekopie maken</b> en bewaar het bestand op een veilige plek.','Met <b>Reservekopie terugzetten</b> haalt u de muziek terug, ook op een andere tablet.']},
- {k:'Werkt er iets niet?',h:`<dl><dt>Ik hoor niets</dt><dd>Zet het geluid van de tablet harder. Kijk ook of u bij Meespelen bent en of <b>Geluid</b> bij Instellingen op Aan staat.</dd>
+ {k:'Werkt er iets niet?',h:`<dl><dt>Ik hoor niets</dt><dd>Zet het geluid van de tablet harder. Kijk ook of u bij Pianorol bent en of <b>Geluid</b> bij Instellingen op Aan staat.</dd>
   <dt>De knoppen zijn weg</dt><dd>Tijdens het spelen verdwijnen ze naar de achtergrond. Tik op het blad en ze komen weer tevoorschijn.</dd>
   <dt>Een bestand wordt niet toegevoegd</dt><dd>Alleen muziekbestanden met <b>.mid</b>, <b>.midi</b> of <b>.kar</b> werken. Een PDF of foto werkt niet.</dd>
   <dt>Er staan te veel noten op het blad</dt><dd>Zet partijen uit bij Instellingen, onder <b>Muziekpartijen aanpassen</b>.</dd>
@@ -1638,6 +1674,7 @@ async function begin(){
   for(const id of VELDEN) STANDAARD[id]=$(id).value;
   const v=lees('volume'); if(v!==null) $('volume').value=v; const w=lees('wijze'); if(w==='zelf'||w==='mee') wijze=w;
   const g=lees('grootte'); if(['1','1.2','1.45'].includes(g)) grootte=g; document.body.style.setProperty('--g',grootte);
+  const bl=lees('bladen'); if(['1','2','4'].includes(bl)) tegelijk=bl;
   for(const x of document.querySelectorAll('.vnr')) x.textContent='Versie '+VERSIE;
   history.replaceState(null,''); await openKast(); try{await leesLijst()}catch{$('opslagfout').textContent='Uw muzieklijst kon niet worden gelezen. Sluit de app en open hem opnieuw. Wis geen gegevens.'} toonLijst(); toonKopie();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(()=>kijkVersie()).catch(()=>{});
@@ -1695,9 +1732,11 @@ $('sporen').addEventListener('change',e=>{
 for(const id of ['split','rijen','raster','stop','leeg']) $(id).addEventListener('change',teken);
 for(const id of ['titel','sub','maten','opmaat']) $(id).addEventListener('input',teken);
 $('vlak').addEventListener('click',e=>{const rustig=document.body.classList.contains('rust');const k=e.target.closest('.kop');if(!k||k.dataset.id==null||!$('wisselen').checked){
-  // Tijdens het spelen haalt een tik alleen de knoppen tevoorschijn of weg; gepauzeerd kiest hij de maat.
-  if(inTheater()&&(loop.aan||zelf()||mic.aan)){if(rustig)wakker();else if(!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}}
-  else if(inTheater()) kiesPlek(e);
+  // Speelt de app, dan haalt een tik de knoppen tevoorschijn of weg. Anders zet een tik op een maat de balk daar neer.
+  if(inTheater()){
+    const m=loop.aan?null:kiesPlek(e);
+    if(m){zetBalk(m);wakker()} else if(rustig) wakker(); else if((loop.aan||zelf()||mic.aan)&&!document.body.classList.contains('paneel')){clearTimeout(rustKlok);document.body.classList.add('rust')}
+  }
   return}const i=+k.dataset.id;wissel.has(i)?wissel.delete(i):wissel.add(i);teken()});
 $('herstel').addEventListener('click',()=>{wissel.clear();teken()});
 $('druk').addEventListener('click',()=>print());
@@ -1711,7 +1750,7 @@ $('pdf').addEventListener('click',()=>{
 });
 $('start').addEventListener('click',()=>naarTheater());
 $('start2').addEventListener('click',startPauze);
-$('vanaf').addEventListener('click',()=>{const m=vanafMaat;bied(null);if(!m||loop.aan)return;loop.t=loop.gepland=m.t;loop.ronde=null;loop.voor=0;stilte();zetKnop();toonTempo();plaatsLoper();$('start2').focus({preventScroll:true})});
+
 $('sluit').addEventListener('click',uitTheater);
 $('instel').addEventListener('click',()=>paneel(true));
 $('klaar').addEventListener('click',()=>paneel(false));
@@ -1745,17 +1784,18 @@ function toonPassage(){
   }
 }
 function zetPassage(a,b){
-  const l=loop.maten; if(loop.aan) stopSpelen(); bied(null);
+  const l=loop.maten; if(loop.aan) stopSpelen();
   loop.pas=a==null?null:{van:l[a].t,tot:l[Math.max(a,b)].t+l[Math.max(a,b)].len}; if(loop.pas){loop.t=loop.pas.van;loop.klaar=false}
   toonPassage(); zetKnop(); plaatsLoper(); scrol(1); straks();
 }
 function toonSimpel(){
   const druk=(id,v)=>{for(const b of $(id).children) b.setAttribute('aria-pressed',b.dataset.v===v)};
   if($('geluid').value) geluidAan=$('geluid').value;
-  druk('segGroot',grootte); druk('segSpeelt',$('speelt').value); druk('segOpn',lees('opnemen')==='aan'?'aan':'uit'); druk('segGeluid',$('geluid').value?'aan':'uit'); druk('segAftel',$('aftel').checked?$('aftelmaten').value:'0');
+  druk('segGroot',grootte); druk('segSamen',tegelijk); druk('segSpeelt',$('speelt').value); druk('segOpn',lees('opnemen')==='aan'?'aan':'uit'); druk('segGeluid',$('geluid').value?'aan':'uit'); druk('segAftel',$('aftel').checked?$('aftelmaten').value:'0');
 }
 const kiesSeg=(id,doe)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){doe(b.dataset.v);toonSimpel()}});
-kiesSeg('segGroot',v=>{grootte=v;schrijf('grootte',v);document.body.style.setProperty('--g',v);if($('weergave').value==='bladen')$('weergave').value='auto';toonWeergave()});
+kiesSeg('segGroot',v=>{grootte=v;schrijf('grootte',v);document.body.style.setProperty('--g',v);if(!zelf()&&$('weergave').value==='bladen')$('weergave').value='auto';pasBlad();toonWeergave()});
+kiesSeg('segSamen',v=>{tegelijk=v;schrijf('bladen',v);toonWeergave()});
 kiesSeg('segPas',v=>{
   if(v==='uit'){zetPassage(null);return} if(loop.pas) return;
   let i=loop.maten.findIndex(m=>loop.t<m.t+m.len-1e-6); if(i<0) i=0; zetPassage(i,Math.min(i+3,loop.maten.length-1));
