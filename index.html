@@ -8,7 +8,7 @@
 <title>Klavarskribo</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pictogram-192.png"><link rel="apple-touch-icon" href="pictogram-192.png">
 <meta name="theme-color" content="#4d0216">
-<meta name="versie" content="2.5">
+<meta name="versie" content="2.6">
 <style>
 :root{--hoofd:#8e1538;--diep:#4d0216;--zacht:#ebdfd3;--inkt:#2a1018;--grijs:#66545a;--rand:#dccfc4;--vlak:#f3ede6;--groen:#cde7c0;--focus:#8e1538}
 body.vol:not(.zelf) #knoppen,body.vol:not(.zelf) #boven{--focus:#cde7c0}
@@ -143,7 +143,7 @@ body:not(.vol) .pas,body.zelf .pas{display:none}
 body:not(.vol) #micMeld,body.paneel #micMeld:not([hidden]){display:none}
 body.vol.zelf:is(.mic,.balk) #loper{visibility:visible}
 body:not(.zelf) .alleen-zelf,body.vol #indeling{display:none}
-.keus:has(svg){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.keus svg{width:44px;height:44px;grid-row:1/3}.keus:has(svg) small{grid-column:2}.keus+.keus{--balk:var(--hoofd)}
+.keus:has(svg){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.keus svg{width:44px;height:44px;grid-row:1/3}.keus:has(svg) small{grid-column:2}.keus{--balk:var(--hoofd)}
 /* Hele bladen: samen precies zo groot als het scherm */
 body.vol.multi #bladen{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;height:100%;margin:0 auto}
 body.vol.multi .vel{width:var(--bw);height:var(--bh);max-width:none;margin:0}
@@ -318,32 +318,56 @@ body.vol.door #knoppen{padding:8px 12px}body.vol.door #start2{min-height:84px}
 dialog{border-radius:28px;padding:28px;box-shadow:0 20px 70px #0006}
 dialog::backdrop{background:#1b0a10b3}
 dialog h2{font-size:27px;margin-bottom:12px}
-#gids{width:min(660px,94vw);max-height:92vh;padding:24px 26px;box-sizing:border-box}
+#gids{width:min(780px,96vw);max-width:none;height:min(94dvh,1040px);max-height:none;padding:22px 24px;box-sizing:border-box}
 #gids[open]{display:flex;flex-direction:column}
 .gtop{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .gtop h2{flex:1;margin:0;outline:0}
-#gids .gtop button,#gVoet button{width:auto;margin:0;min-height:56px;padding:10px 22px}
-#gInhoud{overflow:auto;font-size:20px;line-height:1.45;flex:1;min-height:0}
+#gids .gtop button,#gVoet button{width:auto;margin:0;min-height:56px;padding:10px 20px}
+#gids .gtop{flex-wrap:wrap}#gids:not([data-w=lijst]) .gtop{justify-content:space-between;gap:8px 12px}#gids:not([data-w=lijst]) #gk{order:3;flex:1 0 100%;margin-top:6px;font-size:28px;line-height:1.25}
+#gTerug:not([hidden]){display:flex;align-items:center;gap:6px;padding-left:12px!important}#gTerug[hidden]{display:none}#gTerug svg{width:24px;height:24px;fill:currentColor}
+#gBoven:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.gzoek{flex:1 1 300px;position:relative}
+#gZoek{width:100%;min-height:64px;margin:0;padding:10px 104px 10px 54px;font:inherit;font-size:20px;border:1.500px solid var(--rand);border-radius:18px;color:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23565b70' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") no-repeat 18px center/24px}
+#gZoek::-webkit-search-cancel-button{display:none}
+#gWis{position:absolute;right:6px;top:6px;width:auto;margin:0;min-height:52px;padding:6px 14px;background:var(--zacht);color:var(--diep);box-shadow:none}
+#gRonde{flex:1 1 230px;width:auto;margin:0;min-height:64px;font-size:20px;border-radius:18px}
+#gInhoud{overflow:auto;overscroll-behavior:contain;font-size:20px;line-height:1.5;flex:1;min-height:0;margin:0 -8px;padding:4px 8px}
 #gInhoud ol,#gInhoud ul{margin:0;padding-left:26px}
-#gInhoud li{margin:0 0 12px}
+#gInhoud li{margin:0 0 16px;padding-left:6px}#gInhoud ol{padding-left:30px}#gInhoud li::marker{font-weight:650;color:var(--hoofd)}
+#gInhoud h3{font-size:20px;margin:24px 0 8px}
+.hc{background:var(--vlak);border-radius:18px;margin-bottom:8px;overflow:hidden}
+#gInhoud button{margin:0;box-shadow:none}#gInhoud button:focus-visible{outline-offset:-3px}#gInhoud button:active{transform:none}
+.hk,.hv{display:flex;align-items:center;gap:14px;text-align:left;background:none;color:var(--inkt)}
+.hk{min-height:66px;padding:10px 20px;font-size:21px;border-radius:18px}.hk svg{width:30px;height:30px;flex:none;color:var(--hoofd);--balk:currentColor}.hk span,.hv span{flex:1;min-width:0}
+.hk::after,.hv::after{content:'';flex:none;width:10px;height:10px;border:solid var(--grijs);border-width:0 2.500px 2.500px 0;transform:rotate(45deg);margin:-6px 4px 0 0;transition:transform .15s}
+.hk[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:6px}.hk[aria-expanded=true]{color:var(--hoofd)}
+.hv{min-height:60px;padding:10px 20px;font-size:19px;font-weight:500;border-radius:14px}.hv::after{transform:rotate(-45deg);margin:0 4px 0 0}
+.hc>div{padding:0 8px 8px;animation:verschijn .15s linear}.hc .hv,#gInhoud>.hv{background:#fff;margin-bottom:6px!important}#gInhoud>.hv{background:var(--vlak)}.hc .hv:last-child{margin-bottom:0!important}
+.hv small{display:block;font-size:16px;font-weight:400;color:var(--grijs)}
+.tip{background:#eef6ea;border-radius:18px;padding:16px 20px;margin-top:8px}.tip>b{display:block;color:var(--diep)}
+/* Plaatjes van de echte knoppen; ze doen zelf niets */
+.kn,.kb,.ks{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;box-sizing:border-box;font-size:17px;font-weight:600;line-height:1.2;color:var(--diep);margin:3px 0}
+.kn{gap:7px;min-height:42px;padding:6px 14px;border-radius:13px;background:var(--zacht)}.kn svg{width:24px;height:24px;flex:none;fill:currentColor;--balk:var(--hoofd)}.kn .lijntje,.hk .lijntje{fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}.hk svg:not(.lijntje){fill:currentColor}
+.kn.d{background:var(--diep);color:#fff}.kn.g{background:var(--groen)}.kn.r{background:#ffecec;color:#a40000}.kn.s{background:var(--vlak);color:var(--inkt)}.kn.s::after{content:'';width:8px;height:8px;border:solid var(--grijs);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 4px}
+.kb{gap:4px;padding:4px;border-radius:15px;background:var(--zacht);margin-top:8px}.kb>*{min-width:52px;padding:9px 14px;border-radius:12px;text-align:center}.kb b{background:#fff;box-shadow:0 1px 4px #2a101833}
+.kb.st{background:none;padding:0;gap:10px}.kb.st>*{background:var(--zacht)}.kb.st>:nth-child(2){background:none}
+.ks{gap:10px;margin:8px 16px 0 0}.ks i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:#a8989c}.ks i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}.ks.aan i{background:var(--hoofd)}.ks.aan i::after{left:21px}
+/* Uitleg bij een onderdeel: een rustig vraagteken met een ruim aanraakvlak */
+.kopvraag{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}.kopvraag>:first-child{flex:1;margin:0!important}
+.vraag{flex:none;width:48px;min-height:48px;margin:0!important;padding:0;background:none!important;color:var(--diep);box-shadow:none}.vraag span{display:block;width:32px;height:32px;line-height:32px;margin:auto;border-radius:50%;background:var(--zacht);color:var(--diep);font-size:18px;font-weight:700;text-align:center}
+@media(max-height:840px) and (min-width:521px){#gids{padding-top:14px;padding-bottom:12px}#gids .gtop{margin-bottom:10px}#gBoven:not([hidden]){margin-bottom:8px}.hk{min-height:56px;padding:6px 20px}.hc{margin-bottom:6px}}
+details .vraag span{background:#fff}.alleen-lezer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #gInhoud dt{font-weight:650;margin-top:16px}#gInhoud dt:first-child{margin-top:0}
 #gInhoud dd{margin:2px 0 0}
 #gVoet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 #gVoet[hidden]{display:none}
-#gStap{color:var(--grijs);font-size:17px;text-align:center}
-#gids .rondleiding{font-size:21px;min-height:68px;margin:0 0 18px}
-.hversie{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--vlak);border-radius:16px;padding:10px 12px 10px 18px;margin-bottom:14px;font-size:18px}.hversie span{flex:1;min-width:150px;color:var(--grijs)}.hversie button{width:auto;margin:0;min-height:52px}
-#gids .ond{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#gids .ond button{margin:0;min-height:64px;text-align:left;padding:10px 18px;background:var(--vlak);color:var(--inkt);box-shadow:none}
+#gStap{color:var(--grijs);font-size:18px;text-align:center}#gStap>span{display:flex;gap:8px;justify-content:center;margin-top:6px}#gStap i{width:10px;height:10px;border-radius:50%;background:var(--rand)}#gStap .nu{background:var(--hoofd)}
+.hversie{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--vlak);border-radius:16px;padding:10px 12px 10px 18px;margin-top:14px;font-size:18px}.hversie span{flex:1;min-width:150px;color:var(--grijs)}.hversie button{width:auto;margin:0;min-height:52px}
 .prent{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;background:var(--vlak);border-radius:20px;padding:20px 14px;margin-bottom:18px;font-size:17px;font-weight:600}
-.prent span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 18px;border-radius:16px;background:#fff;color:var(--diep);box-sizing:border-box}
-.prent .d{background:var(--diep);color:#fff}.prent .g{background:var(--groen)}.prent .r{color:var(--hoofd)}
-.prent svg{width:26px;height:26px;fill:currentColor}
-@media(max-width:520px){#vind,#beheer,#prul{padding:18px 16px}#vind .gtop h2{font-size:22px}#gids{padding:18px 16px}#gids .ond{grid-template-columns:1fr}#gInhoud{font-size:18px}}
+@media(max-width:520px){#vind,#beheer,#prul{padding:18px 16px}#vind .gtop h2{font-size:22px}#gids{width:100vw;height:100dvh;border-radius:0;padding:14px 14px}#gids .gtop{margin-bottom:10px}#gids .gtop button{padding:8px 14px}#gids[data-w=lijst] #gk{font-size:23px}#gids:not([data-w=lijst]) #gk{font-size:24px}#gZoek{min-height:58px;font-size:18px}#gWis{min-height:46px}#gRonde{min-height:54px}.hk{min-height:60px;font-size:19px;padding:8px 14px}.hv{font-size:18px;padding:10px 14px}#gInhoud{font-size:19px}}
 .keus{text-align:left;padding:18px 22px;border-radius:22px}
 .keus small{opacity:.95;margin-top:2px}
 .kvoet{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}.kvoet[hidden]{display:none}.kvoet button{width:auto;margin:0}.kvoet{margin-top:16px}.kvoet .tekst svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}.kvoet .tekst{display:flex;align-items:center;gap:8px;background:none;box-shadow:none;color:var(--grijs);font-weight:400;padding-left:4px;padding-right:12px;min-height:52px}#kies h2{overflow-wrap:anywhere}#kies .keus[hidden]{display:none}
-.keus+.keus{background:var(--zacht);color:var(--diep)}
+.keus{background:var(--zacht);color:var(--diep);box-shadow:none}#kk{outline:0}
 }
 @media screen and (max-width:900px){body.vol.paneel aside{border-radius:28px 28px 0 0}}
 @media screen and (max-width:640px){
@@ -380,7 +404,7 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
  <ul id="stukken"></ul>
  <div id="hulp" hidden><ol><li>Tik op <b>Bestand toevoegen</b> en kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.</li>
   <li>De stukken blijven hier staan. U hoeft ze maar één keer toe te voegen.</li><li>Tik naast een stuk op <b>Bladmuziek</b> of <b>Pianorol</b> om te spelen.</li></ol><button class="hulpopen" data-stap="0">Bekijk de rondleiding</button></div>
- <div id="kopie"><p class="info" id="kopieInfo"></p>
+ <div id="kopie"><div class="kopvraag"><b>Backup</b><button type="button" class="vraag" data-hulp="backup-maken" aria-label="Uitleg: Backup"><span aria-hidden="true">?</span></button></div><p class="info" id="kopieInfo"></p>
   <div class="rij"><button id="kopieMaak">Backup maken</button><div><input type="file" id="kopieLees" accept=".json,application/json"><label for="kopieLees" class="knop">Backup terugzetten</label></div></div></div>
  <button id="prulKnop" class="tekst" aria-haspopup="dialog" hidden></button>
  <div id="versie"><span class="vnr"></span><button id="controleer">Controleer op nieuwe versie</button><span id="vmeld" role="status"></span></div>
@@ -400,7 +424,7 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
 <dialog id="prul" aria-labelledby="prk"><h2 id="prk">Onlangs verwijderd</h2>
  <p class="info">Verwijderde stukken blijven hier 30 dagen staan. Daarna verdwijnen ze voorgoed.</p>
  <ul id="prulLijst"></ul><button id="prulKlaar">Klaar</button></dialog>
-<dialog id="kies" aria-labelledby="kk"><form method="dialog"><h2 id="kk">Hoe wilt u spelen?</h2>
+<dialog id="kies" aria-labelledby="kk"><form method="dialog"><h2 id="kk" tabindex="-1" autofocus>Hoe wilt u spelen?</h2>
  <button value="zelf" class="keus"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-boek"/></svg>Bladmuziek<small>Hele bladen, zoals in een boek. U speelt in uw eigen tempo.</small></button>
  <button value="mee" class="keus"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rol"/></svg>Pianorol<small>De noten lopen naar een balk toe. De app speelt mee.</small></button>
  <button value="pdf" class="keus" id="kPdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM13 3.500V8h4.500M9 13h7M9 17h7" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></svg>PDF<small>Opslaan of afdrukken op papier.</small></button>
@@ -420,13 +444,14 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
  <p class="info">De muziek komt van BitMidi.com. Alleen uw zoekwoord wordt verstuurd. De kwaliteit verschilt per bestand.</p>
  <button id="vFree" class="licht">Niet gevonden? Zoek op FreeMIDI.org</button></div></dialog>
 <dialog id="gids" aria-labelledby="gk">
- <div class="gtop"><h2 id="gk" tabindex="-1"></h2><button id="gSluit" class="licht">Sluiten</button></div>
+ <div class="gtop"><button id="gTerug" class="licht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8 2-2-6-6 6-6z"/></svg>Alle onderwerpen</button><h2 id="gk" tabindex="-1"></h2><button id="gSluit" class="licht">Hulp sluiten</button></div>
+ <div id="gBoven"><div class="gzoek"><input type="search" id="gZoek" placeholder="Waar wilt u hulp bij?" aria-label="Waar wilt u hulp bij?" autocomplete="off" enterkeyhint="search"><button id="gWis" aria-label="Zoekopdracht wissen" hidden>Wissen</button></div><button id="gRonde">Rondleiding starten</button></div>
  <div id="gInhoud"></div>
- <div id="gVoet"><button id="gTerug" class="licht">Vorige</button><span id="gStap" role="status"></span><button id="gVerder">Volgende</button></div>
+ <div id="gVoet"><button id="gVorige" class="licht">Vorige</button><div id="gStap" role="status"></div><button id="gVerder">Volgende</button></div>
 </dialog>
 <aside>
  <div id="paneelkop"><b>Instellingen</b><button id="klaar">Klaar</button></div>
- <h1 class="alleen-start">PDF en afdrukken</h1>
+ <div class="kopvraag alleen-start"><h1>PDF en afdrukken</h1><button type="button" class="vraag" data-hulp="pdf-maken" aria-label="Uitleg: PDF en afdrukken"><span aria-hidden="true">?</span></button></div>
  <div class="stap alleen-start">
   <button id="terug" class="licht">&#8249; Mijn muziek</button>
   <p id="naam"></p>
@@ -440,36 +465,37 @@ body.vol.multi #knoppen{padding:6px 4px}body.multi #boven .rond{flex-direction:c
  <div id="opties" hidden>
   <div id="simpel">
    <div class="alleen-mee"><b id="lTempo">Tempo</b><div class="stapper" role="group" aria-labelledby="lTempo"><button id="trager2" aria-label="Langzamer">&minus;</button><output id="snelTekst2" for="snel"></output><button id="sneller2" aria-label="Sneller">+</button></div></div>
-   <div><b id="lGroot">Grootte van de muziek</b><div class="stapper" role="group" aria-labelledby="lGroot"><button id="kleiner" aria-label="Kleiner">&minus;</button><output id="groottekst"></output><button id="groter" aria-label="Groter">+</button></div><p class="info" id="groothint"></p></div>
+   <div><div class="kopvraag"><b id="lGroot">Grootte van de muziek</b><button type="button" class="vraag" data-hulp="groter" aria-label="Uitleg: Grootte van de muziek"><span aria-hidden="true">?</span></button></div><div class="stapper" role="group" aria-labelledby="lGroot"><button id="kleiner" aria-label="Kleiner">&minus;</button><output id="groottekst"></output><button id="groter" aria-label="Groter">+</button></div><p class="info" id="groothint"></p></div>
    <div class="alleen-zelf"><b id="lSamen">Bladen tegelijk in beeld</b><div class="seg" id="segSamen" role="group" aria-labelledby="lSamen"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
-   <div><b id="lSpeelt">Microfoon: ik speel</b><div class="seg" id="segSpeelt" role="group" aria-labelledby="lSpeelt"><button data-v="RL">Beide handen</button><button data-v="R">Rechts</button><button data-v="L">Links</button></div></div>
-   <div><b id="lOpn">Opnemen tijdens luisteren</b><div class="seg" id="segOpn" role="group" aria-labelledby="lOpn"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
+   <div><div class="kopvraag"><b id="lSpeelt">Microfoon: ik speel</b><button type="button" class="vraag" data-hulp="mic-volgen" aria-label="Uitleg: Microfoon"><span aria-hidden="true">?</span></button></div><div class="seg" id="segSpeelt" role="group" aria-labelledby="lSpeelt"><button data-v="RL">Beide handen</button><button data-v="R">Rechts</button><button data-v="L">Links</button></div></div>
+   <div><div class="kopvraag"><b id="lOpn">Opnemen tijdens luisteren</b><button type="button" class="vraag" data-hulp="opnemen" aria-label="Uitleg: Opnemen tijdens luisteren"><span aria-hidden="true">?</span></button></div><div class="seg" id="segOpn" role="group" aria-labelledby="lOpn"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
     <div id="opnKnoppen" hidden><button id="opnSpeel">Opname beluisteren</button><button id="opnBewaar" class="licht">Opname bewaren</button></div><p id="micInfo" class="info" role="status"></p></div>
    <div class="alleen-mee"><b id="lGeluid">Geluid</b><div class="seg" id="segGeluid" role="group" aria-labelledby="lGeluid"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div></div>
    <div class="alleen-mee"><b id="lAftel">Aftellen</b><div class="seg" id="segAftel" role="group" aria-labelledby="lAftel"><button data-v="0">Uit</button><button data-v="1">1 maat</button><button data-v="2">2 maten</button></div></div>
-   <div class="alleen-mee"><b id="lPas">Een stukje herhalen</b><div class="seg" id="segPas" role="group" aria-labelledby="lPas"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
+   <div class="alleen-mee"><div class="kopvraag"><b id="lPas">Een stukje herhalen</b><button type="button" class="vraag" data-hulp="herhalen" aria-label="Uitleg: Een stukje herhalen"><span aria-hidden="true">?</span></button></div><div class="seg" id="segPas" role="group" aria-labelledby="lPas"><button data-v="uit">Uit</button><button data-v="aan">Aan</button></div>
     <div id="pasKeuze" hidden><label for="pasVan">Van maat</label><select id="pasVan"></select><label for="pasTot">tot en met</label><select id="pasTot"></select></div></div>
   </div>
   <div hidden><input type="range" id="snel" min="20" max="150" step="10" value="100"><input type="checkbox" id="aftel" checked><select id="aftelmaten"><option>1<option>2</select><select id="speelt"><option>RL<option>R<option>L</select></div>
   <details id="dPartij"><summary>Muziekpartijen aanpassen</summary>
+   <div class="kopvraag"><span class="info">Kies wat u wilt zien en horen.</span><button type="button" class="vraag" data-hulp="partijen" aria-label="Uitleg: Muziekpartijen aanpassen"><span aria-hidden="true">?</span></button></div>
    <div id="sporen"></div>
   </details>
   <details id="dBlad"><summary>Titel en bladindeling</summary>
    <label for="titel">Titel</label><input type="text" id="titel">
    <label for="sub">Componist of ondertitel</label><input type="text" id="sub">
-   <div id="indeling"><label for="rijen">Rijen per blad</label><select id="rijen"><option>1<option selected>2<option>3</select>
+   <div id="indeling"><div class="kopvraag"><b>Indeling op papier</b><button type="button" class="vraag" data-hulp="rijen" aria-label="Uitleg: Rijen en maten"><span aria-hidden="true">?</span></button></div><label for="rijen">Rijen per blad</label><select id="rijen"><option>1<option selected>2<option>3</select>
    <label for="maten">Maten per rij (leeg = automatisch)</label><input type="number" id="maten" min="1" max="64"></div>
   </details>
   <details id="dUit"><summary>Uitgebreide instellingen</summary>
    <h3>Geluid en weergave</h3>
    <label for="geluid">Ik hoor</label><select id="geluid"><option value="RL">Beide handen<option value="R">Alleen rechterhand<option value="L">Alleen linkerhand<option value="">Geen geluid</select>
    <label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="70">
-   <label for="vooruit">Volgend blad alvast tonen</label><select id="vooruit"><option value="ja">Ja<option value="nee">Nee, hele bladen omslaan</select>
-   <h3>Verdeling over de handen</h3>
+   <div class="kopvraag"><label for="vooruit">Volgend blad alvast tonen</label><button type="button" class="vraag" data-hulp="vooruit" aria-label="Uitleg: Volgend blad alvast tonen"><span aria-hidden="true">?</span></button></div><select id="vooruit"><option value="ja">Ja<option value="nee">Nee, hele bladen omslaan</select>
+   <div class="kopvraag"><h3>Verdeling over de handen</h3><button type="button" class="vraag" data-hulp="handen" aria-label="Uitleg: Verdeling over de handen"><span aria-hidden="true">?</span></button></div>
    <label for="split">Bij splitsen: rechts vanaf deze toon</label><select id="split"></select>
    <label class="vink"><input type="checkbox" id="wisselen"> Noten van hand wisselen door erop te tikken</label>
    <button id="herstel" class="licht" disabled>Gewisselde noten terugzetten</button>
-   <h3>Ritme</h3>
+   <div class="kopvraag"><h3>Ritme</h3><button type="button" class="vraag" data-hulp="uitgebreid" aria-label="Uitleg: Ritme"><span aria-hidden="true">?</span></button></div>
    <label for="raster">Noten afronden op</label>
    <select id="raster"><option value="auto">Automatisch<option value="2">Achtsten<option value="4">Zestienden<option value="8">Tweeëndertigsten<option value="3">Achtste triolen<option value="12">Zestienden en triolen<option value="0">Niet afronden</select>
    <label for="stop">Stopteken bij een rust vanaf</label>
@@ -1688,60 +1714,203 @@ $('vFree').addEventListener('click',()=>{
   if(!navigator.onLine){$('vFout').textContent=GEENNET();return} const q=$('vNaam').value.trim();
   window.open('https://freemidi.org/'+(q?'search?q='+encodeURIComponent(q):''),'_blank','noopener,noreferrer');
 });
-// Hulp: een rondleiding in zes stappen en losse onderwerpen. Alles staat in de app, dus ook zonder internet.
-const icoon=id=>{const e=document.querySelector('#'+id+' svg');return e?e.outerHTML:''};
-const GIDS=[
- {k:'Bestand toevoegen',p:()=>'<span class="d">Bestand toevoegen</span>',
-  t:['Tik bij Mijn muziek op <b>Bestand toevoegen</b>.','Kies een of meer bestanden. De naam eindigt op <b>.mid</b>.','De stukken blijven in de lijst staan. U hoeft ze maar één keer toe te voegen.']},
- {k:'Een stuk openen',p:()=>'<span class="d"><svg viewBox="0 0 24 24"><use href="#i-boek"/></svg>Bladmuziek</span><span style="--balk:var(--hoofd)"><svg viewBox="0 0 24 24"><use href="#i-rol"/></svg>Pianorol</span>',
-  t:['Tik in de lijst op <b>Bladmuziek</b> of <b>Pianorol</b> bij het stuk.','Tikt u op de naam? Dan ziet u alle keuzes met een korte uitleg.','Wisselen kan altijd met de knop rechtsboven.','Met <b>Sluiten</b> gaat u terug naar de lijst. De app onthoudt waar u was.']},
- {k:'Bladmuziek',p:()=>`<span>${icoon('begin')}Begin</span><span>${icoon('vorige')}Vorige</span><span class="g">${icoon('volgende')}Volgende</span>`,
-  t:['U ziet hele bladen en speelt in uw eigen tempo. Er klinkt geen geluid.','Tik op <b>Volgende</b> om verder te gaan en op <b>Vorige</b> om terug te gaan. Steeds krijgt de helft die u al gespeeld heeft nieuwe muziek.','Met <b>Begin</b> gaat u naar de eerste maat.','Bij <b>Instellingen</b> kiest u of u 1, 2 of 4 bladen tegelijk ziet.']},
- {k:'Pianorol',p:()=>`<span>${icoon('trager')}Langzamer</span><span class="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start</span><span>${icoon('sneller')}Sneller</span>`,
-  t:['Tik op <b>Start</b>. De app telt af en speelt de muziek. De balk wijst aan waar u bent.','De knoppen verdwijnen vanzelf. <b>Tik op het blad</b> om ze weer te zien, bijvoorbeeld voor <b>Pauze</b>.','<b>Houd het blad ingedrukt</b> om even te pauzeren. Laat los en de muziek gaat verder.','<b>Veeg omhoog of omlaag</b> om vooruit of terug te gaan. De muziek speelt verder vanaf die plek.','Staat de muziek stil? <b>Tik op een maat</b> om daar te beginnen.']},
- {k:'Instellingen',p:()=>`<span>${icoon('instel')}Instellingen</span><span>&minus;</span><span class="r">Normaal</span><span>+</span>`,
-  t:['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Bij <b>Grootte van de muziek</b> maakt u de noten met <b>+</b> groter en met <b>&minus;</b> kleiner. Bladmuziek en Pianorol hebben elk een eigen grootte.','Bij Pianorol kiest u ook het tempo, het geluid en het aftellen.','Tik op <b>Klaar</b> als u klaar bent.']},
- {k:'PDF en afdrukken',p:()=>'<span class="d">Opslaan als PDF</span><span>Afdrukken</span>',
-  t:['Tik in de lijst op <b>PDF</b> naast het stuk.','Kies <b>Opslaan als PDF</b> of <b>Afdrukken</b>.','Onder <b>Titel en bladindeling</b> past u de titel en het aantal rijen aan. Op het scherm heeft Bladmuziek een eigen indeling, die het hele scherm vult.']},
- {k:'Online muziek zoeken',p:()=>'<span>Online muziek zoeken</span><span class="d">Toevoegen</span>',
-  t:['Tik bij Mijn muziek op <b>Online muziek zoeken</b> en vul een naam in. Hiervoor is internet nodig.','Tik op <b>Toevoegen</b> naast een stuk. Het staat dan direct in uw lijst.','Tik op <b>Spelen</b> om te beginnen.','Klinkt het niet goed? Probeer een ander bestand met dezelfde naam.']},
- {k:'De app laten meeluisteren',p:()=>`<span class="g">${icoon('micKnop')}Luistert</span><span>${icoon('volgende')}Volgende</span>`,
-  t:['Tik op <b>Microfoon</b>. Bij <b>Bladmuziek</b> staat die knop onderaan, bij <b>Pianorol</b> bovenaan. De eerste keer vraagt de tablet toestemming. Kies dan <b>Toestaan</b>.','<b>Tik op de maat</b> waar u wilt beginnen. De rode balk komt daar te staan.','Speel vanaf de rode balk of net ervoor of erna. De muziek schuift mee in uw tempo en slaat vanzelf om.','De app speelt dan zelf geen geluid. Met <b>Start</b> speelt de app weer zelf, zonder microfoon.','Stopt u even, dan wacht de app. Is de app de plek kwijt, tik dan op de maat waar u speelt.','Oefent u met één hand? Kies dan bij <b>Instellingen</b> voor <b>Rechts</b> of <b>Links</b>.','Zet <b>Opnemen</b> aan om uw spel terug te luisteren. Het geluid blijft op dit apparaat.','Tik weer op de knop om het luisteren uit te zetten.']},
- {k:'Een stukje oefenen',p:()=>'<span>Van maat 5</span><span>tot en met 8</span><span class="d">Aan</span>',
-  t:['Kies <b>Pianorol</b> en open <b>Instellingen</b>.','Zet <b>Een stukje herhalen</b> aan en kies de eerste en de laatste maat.','Tik op <b>Klaar</b> en op <b>Start</b>. Het groene deel wordt steeds herhaald.','Zet het tempo lager om rustig te oefenen. Zet herhalen weer uit om het hele stuk te spelen.']},
- {k:'Partijen kiezen',p:()=>'<span>Luister</span><span>Op het blad</span><span>Hoorbaar</span>',
-  t:['Sommige stukken hebben meer partijen dan u met twee handen kunt spelen.','Open <b>Instellingen</b> en daarna <b>Muziekpartijen aanpassen</b>.','Tik op <b>Luister</b> om een partij te horen.','Zet <b>Op het blad</b> uit als u die partij niet wilt zien. Zet <b>Hoorbaar</b> uit als u hem niet wilt horen.']},
- {k:'Muziek ordenen',p:()=>'<span class="r">★ Favorieten</span><span>Wijzig</span>',
-  t:['Tik op de <b>ster</b> om een stuk favoriet te maken.','Tik op de naam van het stuk en daarna op <b>Wijzig</b>. Daar past u de naam aan, vult u de artiest of componist in en kiest u mappen, bijvoorbeeld Kerst. Het stuk lang ingedrukt houden kan ook.','Met de knoppen boven de lijst ziet u alleen de favorieten, één artiest of één map. Zoeken kan op titel, artiest en map. Bij <b>Mappen beheren</b> kunt u mappen hernoemen of verwijderen.','Op dezelfde plek haalt u een stuk uit de lijst. Het blijft nog 30 dagen staan bij <b>Onlangs verwijderd</b>, onder de lijst.']},
- {k:'Backup',p:()=>'<span>Backup maken</span>',
-  t:['Uw muziek staat alleen op dit apparaat. Maak daarom af en toe een backup.','Tik onder de lijst op <b>Backup maken</b> en bewaar het bestand op een veilige plek.','Kijk daarna of het bestand bij <b>Downloads</b> staat.','Met <b>Backup terugzetten</b> haalt u de muziek terug, ook op een andere tablet. Stukken die al in de lijst staan, veranderen niet.']},
- {k:'Werkt er iets niet?',h:`<dl><dt>Ik hoor niets</dt><dd>Zet het geluid van de tablet harder. Kijk ook of u bij Pianorol bent en of <b>Geluid</b> bij Instellingen op Aan staat.</dd>
-  <dt>De knoppen zijn weg</dt><dd>Tijdens het spelen verdwijnen ze naar de achtergrond. Tik op het blad en ze komen weer tevoorschijn.</dd>
-  <dt>Een bestand wordt niet toegevoegd</dt><dd>Alleen muziekbestanden met <b>.mid</b>, <b>.midi</b> of <b>.kar</b> werken. Een PDF of foto werkt niet.</dd>
-  <dt>Er staan te veel noten op het blad</dt><dd>Zet partijen uit bij Instellingen, onder <b>Muziekpartijen aanpassen</b>.</dd>
-  <dt>Er is een nieuwe versie</dt><dd>Tik op <b>Vernieuwen</b>. Uw muziek blijft bewaard.</dd></dl>`}];
-const RONDE=6; let gidsNr=-1, gidsRonde=false; // -1 = overzicht
-function toonGids(i,ronde){
-  gidsNr=i; gidsRonde=ronde; const g=GIDS[i];
-  $('gk').textContent=g?g.k:'Hulp';
-  $('gInhoud').innerHTML=!g?`<div class="hversie"><b>Versie ${VERSIE}</b><span role="status"></span><button class="licht" data-versie="1"></button></div><button class="rondleiding" data-stap="0">Rondleiding starten</button><div class="ond">${GIDS.map((x,n)=>`<button data-ond="${n}">${x.k}</button>`).join('')}</div>`
-    :g.h||`<div class="prent" aria-hidden="true">${g.p()}</div><ol>${g.t.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  if(!g) toonVersie(); $('gVoet').hidden=!g; $('gInhoud').scrollTop=0;
-  $('gTerug').textContent=ronde&&i>0?'Vorige':'Alle onderwerpen';
-  $('gStap').textContent=ronde?`Stap ${i+1} van ${RONDE}`:'';
-  $('gVerder').hidden=!ronde; $('gVerder').textContent=i===RONDE-1?'Klaar':'Volgende';
-  if($('gids').open) $('gk').focus({preventScroll:true});
+/* ---------- Hulp en uitleg ----------
+   Alle uitleg staat hier, op één plek en in de app zelf, dus ook zonder internet.
+   Onderwerp: [vaste naam, vraag, trefwoorden, stappen, tip, zie ook, inleiding]. Een nieuw onderwerp is één regel erbij.
+   [[Naam]] tekent de echte knop, [[a|*b|c]] een keuzebalk met b gekozen, [[!Naam]] een schakelaar die aan staat en [[~Naam]] een die uit staat. */
+const icoon=(id,k='')=>{const e=document.querySelector('#'+id+' svg'+k);return e?`<svg viewBox="0 0 24 24" aria-hidden="true">${e.innerHTML}</svg>`:''};
+const symbool=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${n}"/></svg>`, lijntje=d=>`<svg class="lijntje" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const PEN='M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', STER='M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z', LOEP='M15.500 15.500l5 5M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z', VRAAG='M9 9a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 1.800v.5M12 17.500v.1M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z';
+const KNOP={ // d = donker, g = groen, r = rood, s = regel die openklapt
+  'Bladmuziek':[()=>symbool('i-boek')],'Pianorol':[()=>symbool('i-rol')],'PDF':[()=>lijntje(IC.pdf)],'Instellingen':[()=>icoon('instel')],'Sluiten':[()=>icoon('sluit')],'Begin':[()=>icoon('begin')],
+  'Langzamer':[()=>icoon('trager')],'Sneller':[()=>icoon('sneller')],'Start':[()=>icoon('start2','.ia'),'g'],'Verder':[()=>icoon('start2','.ia'),'g'],'Pauze':[()=>icoon('start2','.ip'),'g'],'Microfoon':[()=>icoon('micKnop')],'Luistert':[()=>icoon('micKnop'),'g'],'Zoekt':[()=>icoon('micKnop'),'g'],
+  'Vorige':[()=>icoon('vorige')],'Volgende':[()=>icoon('volgende'),'g'],'Wijzig':[()=>lijntje(PEN)],'Ster':[()=>lijntje(STER)],
+  'Bestand toevoegen':[,'d'],'Zoeken':[,'d'],'Toevoegen':[,'d'],'Spelen':[,'g'],'Opslaan als PDF':[,'d'],'Bewaren':[,'d'],'Klaar':[,'d'],'Opname beluisteren':[,'d'],'Vernieuwen':[,'d'],'Uit de lijst halen':[,'r'],'Verwijderen':[,'r'],
+  'Muziekpartijen aanpassen':[,'s'],'Titel en bladindeling':[,'s'],'Uitgebreide instellingen':[,'s']};
+const HULP=[
+['zoeken','Muziek zoeken en toevoegen',()=>lijntje(LOEP),[
+ ['online','Hoe zoek ik nieuwe muziek op internet?','downloaden liedje nummer bitmidi freemidi artiest vinden',['Ga naar <b>Mijn muziek</b> en tik op [[Online muziek zoeken]].','Vul de naam van het stuk of de artiest in en tik op [[Zoeken]].','Tik naast een stuk op [[Toevoegen]]. Het staat dan direct in uw lijst.','Tik op [[Spelen]] om het meteen te openen.'],'Klinkt het niet goed? Van veel stukken bestaan meer versies. Probeer dan een ander bestand met dezelfde naam.',['toevoegen','zoeken-niet','partijen']],
+ ['toevoegen','Hoe voeg ik een gedownload bestand toe?','bestand openen importeren midi mid liedje inladen',['Ga naar <b>Mijn muziek</b> en tik op [[Bestand toevoegen]].','Kies een of meer muziekbestanden. De naam eindigt op <b>.mid</b>.','De stukken staan nu in uw lijst. U hoeft ze maar één keer toe te voegen.'],'',['downloads','bestanden','bestand-niet']],
+ ['downloads','Hoe open ik muziek vanuit Downloads?','map downloads bestanden gedownload vinden opgeslagen',['Tik bij <b>Mijn muziek</b> op [[Bestand toevoegen]].','Kies <b>Downloads</b>. Ziet u die map niet, open dan het menu linksboven in het keuzescherm van de tablet.','Tik op het muziekbestand.'],'Muziek die u via <b>Online muziek zoeken</b> toevoegt, staat al in uw lijst. Die hoeft u niet in Downloads te zoeken.',['toevoegen','delen']],
+ ['delen','Hoe ontvang ik muziek via Delen?','mail email whatsapp bijlage sturen ontvangen doorsturen',['Zet de app eerst op uw startscherm.','Open het muziekbestand in uw e-mail of bij de bestanden van de tablet en kies <b>Delen</b>.','Kies <b>Klavarskribo</b>. Het stuk komt in uw lijst en één stuk opent meteen.'],'Staat Klavarskribo er niet bij? Bewaar het bestand dan op de tablet en gebruik <b>Bestand toevoegen</b>.',['installeren','toevoegen']],
+ ['bestanden','Welke muziekbestanden kan ik gebruiken?','soort formaat midi mid kar mp3 pdf foto extensie',['Gebruik muziekbestanden met een naam die eindigt op <b>.mid</b>, <b>.midi</b> of <b>.kar</b>.','Een PDF, een foto van bladmuziek of een geluidsbestand zoals mp3 werkt niet.'],'In een MIDI-bestand staat welke noten wanneer klinken. Daarmee tekent de app het Klavarskribo.',['toevoegen','bestand-niet']],
+ ['offline','Kan ik de app zonder internet gebruiken?','wifi verbinding netwerk offline vliegtuigstand',['Ja. Spelen, oefenen, afdrukken en deze hulp werken zonder internet.','Internet is alleen nodig om nieuwe muziek te zoeken en om de app bij te werken.'],'',['online','bijwerken']],
+]],
+['blad','Bladmuziek',()=>symbool('i-boek'),[
+ ['blad-spelen','Hoe speel ik in mijn eigen tempo?','zelf spelen lezen bladmuziek openen boek',['Tik in de lijst bij het stuk op [[Bladmuziek]].','Speel in uw eigen tempo. De app maakt geen geluid en loopt niet door.','Tik op [[Volgende]] als u verder wilt.','Met [[Begin]] gaat u terug naar de eerste maat.'],'',['omslaan','omslaan-auto','groter']],
+ ['groter','Hoe maak ik de noten groter?','groter kleiner vergroten verkleinen inzoomen zoomen grootte lezen klein leesbaar letters',['Open een muziekstuk en tik rechtsboven op [[Instellingen]].','Tik bij <b>Grootte van de muziek</b> op <b>+</b> voor groter of op <b>&minus;</b> voor kleiner.<br>[[&minus;|Normaal|+]]','Tik op [[Klaar]].'],'Bij grotere noten passen er minder maten op een blad. Bladmuziek en Pianorol onthouden elk hun eigen grootte.',['omslaan-auto','meer-bladen','te-veel-noten']],
+ ['omslaan','Hoe sla ik een blad om?','bladeren volgende vorige pagina bladzijde omslaan verder terug',['Tik op [[Volgende]] om verder te gaan.','De helft van het scherm die u al gespeeld heeft, krijgt nieuwe muziek. De andere helft blijft staan.','Tik op [[Vorige]] om terug te gaan.'],'U kunt de app ook laten meeluisteren. Dan hoeft u niet te tikken.',['omslaan-auto','vooruit']],
+ ['omslaan-auto','Hoe laat ik automatisch omslaan?','vanzelf automatisch bladeren omslaan microfoon handen vrij meeluisteren',['Tik onderaan op [[Microfoon]].','Kies <b>Toestaan</b> als de tablet om toestemming vraagt.','Tik op de maat waar u begint. Daar komt de rode balk te staan.','Speel. De balk volgt u en de muziek slaat vanzelf om.'],'Staat er [[Zoekt]]? Tik dan op de maat waar u speelt.',['mic-volgen','vooruit','mic-niet']],
+ ['vooruit','Hoe werkt het vooraf tonen van het volgende blad?','volgend blad alvast tonen vooruit kijken helft omslaan',['Het scherm heeft twee helften. Speelt u in de ene helft, dan komt in de andere alvast de muziek die volgt.','Zo kunt u altijd vooruit lezen. Een lichte schaduw geeft de grens tussen de helften aan.','Wilt u liever hele bladen omslaan? Open [[Instellingen]] en daarna [[Uitgebreide instellingen]].','Kies bij <b>Volgend blad alvast tonen</b> voor <b>Nee, hele bladen omslaan</b>.'],'Bij heel grote noten past er te weinig op het scherm voor twee helften. Dan slaat het hele blad om.',['omslaan','meer-bladen']],
+ ['meer-bladen','Hoe toon ik meerdere bladen tegelijk?','twee vier bladen pagina naast elkaar overzicht',['Open een stuk bij <b>Bladmuziek</b> en tik op [[Instellingen]].','Kies bij <b>Bladen tegelijk in beeld</b> hoeveel bladen u wilt zien.<br>[[1|*2|4]]','Tik op [[Klaar]].'],'Houd de tablet liggend als u de bladen naast elkaar wilt zien.',['groter','omslaan']],
+ ['blad-maat','Hoe begin ik bij een andere maat?','midden halverwege balk plek plaats maat kiezen springen',['Blader met [[Volgende]] of [[Vorige]] naar de goede plek.','Tik op de maat waar u wilt beginnen. Daar komt de rode balk te staan.'],'De app onthoudt deze plek. Staat de microfoon aan, dan luistert de app vanaf die maat.',['verder','mic-maat']],
+ ['verder','Hoe ga ik verder waar ik gebleven was?','onthouden plek plaats laatste maat doorgaan hervatten',['Open het stuk opnieuw. De app gaat vanzelf naar de maat waar u was.','In de lijst staat die plek onder de naam, bijvoorbeeld <b>Verder bij maat 12</b>.','Wilt u vooraan beginnen? Tik op [[Begin]].'],'',['blad-maat','onthouden']],
+ ['naar-rol','Hoe wissel ik naar Pianorol?','wisselen andere weergave speelwijze verschil',['Tik tijdens het spelen rechtsboven op [[Pianorol]].','U blijft bij dezelfde maat. De noten lopen nu naar een balk toe.'],'De knop rechtsboven toont steeds de andere speelwijze. Zo wisselt u ook weer terug.',['rol-uitleg','naar-blad']],
+]],
+['rol','Pianorol',()=>symbool('i-rol'),[
+ ['rol-uitleg','Hoe werkt de Pianorol?','meespelen noten lopen balk uitleg afspelen strook',['Tik in de lijst bij het stuk op [[Pianorol]].','Tik op [[Start]]. De app telt af en speelt de muziek.','De muziek schuift omhoog. Bij de rode balk leest u wat er nu klinkt.','Speel mee met de app.'],'De knoppen verdwijnen tijdens het spelen. Tik op het scherm om ze weer te zien.',['rol-start','tempo','geluid']],
+ ['rol-start','Hoe start en pauzeer ik de muziek?','stoppen stilzetten play pauze verder beginnen afspelen',['Tik op [[Start]] om te beginnen.','Tik tijdens het spelen op het scherm. De knoppen komen terug.','Tik op [[Pauze]] en later op [[Verder]].'],'Even kort wachten? Houd uw vinger op de muziek. Zodra u loslaat, gaat de muziek verder.',['aftellen','knoppen-weg']],
+ ['tempo','Hoe speel ik sneller of langzamer?','tempo snelheid sneller trager langzamer rustig procent',['Tik op [[Langzamer]] of [[Sneller]]. Elke tik is een stap van 10%.','Tussen de knoppen ziet u het gekozen tempo.','Bij [[Instellingen]] vindt u dezelfde knoppen onder <b>Tempo</b>.'],'De app onthoudt het tempo per muziekstuk.',['herhalen','te-snel']],
+ ['geluid','Hoe zet ik het geluid aan of uit?','geluid stil dempen hoorbaar klank horen hand',['Tik bij Pianorol op [[Instellingen]].','Kies bij <b>Geluid</b> voor Aan of Uit.<br>[[Uit|*Aan]]','Tik op [[Klaar]].'],'Wilt u maar één hand horen? Open <b>Uitgebreide instellingen</b> en kies bij <b>Ik hoor</b> de hand die de app moet spelen.',['volume','geen-geluid']],
+ ['volume','Hoe pas ik het volume aan?','harder zachter volume geluid sterkte luid',['Gebruik eerst de volumeknoppen aan de zijkant van de tablet.','Wilt u alleen deze app zachter of harder? Open [[Instellingen]] en daarna [[Uitgebreide instellingen]].','Schuif bij <b>Volume</b> naar links of rechts.'],'',['geluid','geen-geluid']],
+ ['aftellen','Hoe stel ik het aftellen in?','aftellen voortellen tellen metronoom tikken maat vooraf',['Tik bij Pianorol op [[Instellingen]].','Kies bij <b>Aftellen</b> hoeveel maten de app vooraf telt.<br>[[Uit|*1 maat|2 maten]]','Tik op [[Klaar]].'],'',['rol-start','tempo']],
+ ['rol-begin','Hoe ga ik terug naar het begin?','opnieuw begin vooraan terugspoelen eerste maat',['Tik op het scherm als u de knoppen niet ziet.','Tik op [[Begin]].'],'Herhaalt u een gedeelte? Dan gaat u met deze knop naar het begin van dat gedeelte.',['rol-maat','herhalen']],
+ ['rol-maat','Hoe begin ik bij een andere maat?','vegen spoelen vooruit terug midden halverwege maat kiezen',['Veeg met uw vinger omhoog of omlaag door de muziek.','Staat de muziek stil? Tik dan op de maat waar u wilt beginnen.','Tik op [[Verder]].'],'Vegen kan ook tijdens het spelen. De muziek gaat verder vanaf die plek.',['rol-begin','herhalen']],
+ ['herhalen','Hoe oefen en herhaal ik een gedeelte?','herhalen oefenen opnieuw passage stukje lus moeilijk instuderen',['Tik bij Pianorol op [[Instellingen]].','Zet <b>Een stukje herhalen</b> aan.<br>[[Uit|*Aan]]','Kies bij <b>Van maat</b> en <b>tot en met</b> het gedeelte dat u wilt oefenen.','Tik op [[Klaar]] en daarna op [[Start]]. Het groene gedeelte wordt steeds herhaald.'],'Begin in een lager tempo. Zet herhalen weer uit om het hele stuk te spelen.',['tempo','een-hand']],
+ ['naar-blad','Hoe wissel ik naar Bladmuziek?','wisselen andere weergave speelwijze verschil',['Tik op het scherm als u de knoppen niet ziet.','Tik rechtsboven op [[Bladmuziek]]. U blijft bij dezelfde maat.'],'Bij Bladmuziek maakt de app geen geluid en speelt u in uw eigen tempo.',['blad-spelen','naar-rol']],
+]],
+['mic','Microfoon en opnemen',()=>icoon('micKnop'),[
+ ['mic-volgen','Hoe laat ik de app mijn spel volgen?','volgen luisteren meeluisteren microfoon tempo automatisch omslaan',['Open een stuk en tik op [[Microfoon]].','Tik op de maat waar u begint. Daar komt de rode balk te staan.','Speel vanaf die maat. De muziek volgt uw tempo.','Tik opnieuw op de knop om het luisteren te stoppen.'],'Zet de tablet op de piano en voorkom andere geluiden, zoals een radio. Stopt u even, dan wacht de app.',['mic-woorden','mic-maat','volgt-niet']],
+ ['mic-toestaan','Hoe geef ik toestemming voor de microfoon?','toestaan toestemming machtiging geweigerd blokkeren recht',['Tik op [[Microfoon]]. De eerste keer vraagt de tablet of de app mag luisteren.','Kies <b>Toestaan</b>.','Heeft u eerder geweigerd? Open de instellingen van de tablet en kies <b>Apps</b>.','Kies <b>Klavarskribo</b> of uw browser, daarna <b>Machtigingen</b> en <b>Microfoon</b>. Sta het gebruik toe.'],'',['mic-niet','privacy']],
+ ['mic-woorden','Wat betekenen Luistert en Zoekt?','betekenis luistert zoekt groen knop status',['[[Luistert]] De microfoon staat aan en de app volgt u, of wacht tot u speelt.','[[Zoekt]] De app hoort u, maar weet nog niet waar u bent.','Blijft er Zoekt staan? Tik dan op de maat waar u speelt.'],'',['mic-volgen','volgt-niet']],
+ ['mic-blad','Hoe werkt de microfoon bij Bladmuziek?','bladmuziek automatisch omslaan volgen rode balk',['Tik onderaan op [[Microfoon]].','De rode balk laat zien waar u speelt.','Is een deel uitgespeeld, dan verschijnt daar vanzelf de muziek die volgt.'],'U kunt altijd zelf bladeren met [[Volgende]] en [[Vorige]]. De app luistert dan vanaf die plek.',['omslaan-auto','vooruit']],
+ ['mic-rol','Hoe werkt de microfoon bij Pianorol?','pianorol volgen tempo geen geluid schuift',['Tik bovenaan op [[Microfoon]].','Speel zelf. De muziek schuift mee in uw tempo.','De app speelt nu niet mee en maakt geen geluid.','Wilt u dat de app weer speelt? Tik op [[Start]]. De microfoon gaat dan uit.'],'Staat <b>Een stukje herhalen</b> aan, dan gaat de muziek na de laatste maat vanzelf terug naar het begin van dat gedeelte.',['mic-volgen','herhalen']],
+ ['mic-maat','Hoe speel ik verder vanaf een andere maat?','halverwege andere plek maat aantikken springen microfoon',['Tik op de maat waar u wilt beginnen. De rode balk springt daarheen.','Speel vanaf die maat.'],'De app zoekt alleen in de buurt van de balk. Slaat u een groot deel over, tik dan eerst op de nieuwe maat.',['mic-woorden','volgt-niet']],
+ ['een-hand','Hoe oefen ik met één hand?','één hand rechts links rechterhand linkerhand apart oefenen',['Open een stuk en tik op [[Instellingen]].','Kies bij <b>Microfoon: ik speel</b> welke hand u speelt.<br>[[Beide handen|*Rechts|Links]]','Tik op [[Klaar]] en daarna op [[Microfoon]].'],'Wilt u dat de app de andere hand speelt? Kies dan Pianorol zonder microfoon. Kies bij <b>Uitgebreide instellingen</b> onder <b>Ik hoor</b> de hand die u niet speelt.',['herhalen','geluid']],
+ ['opnemen','Hoe neem ik mijn pianospel op?','opname opnemen record geluid vastleggen',['Open een stuk en tik op [[Instellingen]].','Zet <b>Opnemen tijdens luisteren</b> aan en tik op [[Klaar]].<br>[[Uit|*Aan]]','Tik op [[Microfoon]] en speel.','Tik opnieuw op de knop om te stoppen. De opname staat daarna bij Instellingen.'],'Opent u de hulp tijdens het opnemen? Dan stopt de opname. Wat al is opgenomen, blijft staan.',['opname-luisteren','opname-bewaren']],
+ ['opname-luisteren','Hoe luister ik mijn opname terug?','terugluisteren afspelen opname beluisteren',['Stop eerst met opnemen.','Tik op [[Instellingen]].','Tik op [[Opname beluisteren]]. Met dezelfde knop stopt u het afspelen.'],'De opname blijft staan totdat u een ander stuk opent of de app sluit.',['opname-bewaren','opnemen']],
+ ['opname-bewaren','Hoe bewaar ik een opname?','opslaan bewaren opname bestand downloads versturen',['Tik na het opnemen op [[Instellingen]].','Tik op [[Opname bewaren]].','Het bestand staat meestal in de map <b>Downloads</b> van uw tablet.'],'Bewaar een opname voordat u een ander stuk opent. Anders gaat de opname verloren.',['opname-luisteren']],
+ ['privacy','Wat gebeurt er met mijn geluid en mijn privacy?','privacy veilig afluisteren verstuurd gegevens persoonlijk',['De app luistert alleen als u de microfoon aanzet.','Het geluid blijft op uw tablet en wordt nergens naartoe gestuurd.','De app bewaart alleen geluid als u <b>Opnemen tijdens luisteren</b> aanzet.','Ook uw muziek blijft op uw tablet. Bij online zoeken wordt alleen uw zoekwoord verstuurd.'],'',['mic-toestaan','opnemen']],
+]],
+['aanpassen','Muziek aanpassen',()=>icoon('instel'),[
+ ['partijen','Hoe kies ik welke partijen ik wil spelen?','partij instrument stem orkest band spoor weglaten noten',['Open een stuk en tik op [[Instellingen]].','Open [[Muziekpartijen aanpassen]].','Zet <b>Op het blad</b> uit bij partijen die u niet wilt zien.<br>[[!Op het blad]] [[~Op het blad]]','Tik op [[Klaar]].'],'De melodie en de begeleiding zijn vaak al genoeg. Beluister de partijen om ze te herkennen.',['partij-horen','blad-hoorbaar','te-veel-noten']],
+ ['partij-horen','Hoe beluister ik een afzonderlijke partij?','luisteren partij apart horen instrument voorbeeld',['Open [[Instellingen]] en daarna [[Muziekpartijen aanpassen]].','Tik naast de partij op [[Luister]]. U hoort een fragment van ongeveer twaalf seconden.','Tik op [[Stop]] om eerder te stoppen.'],'',['partijen','blad-hoorbaar']],
+ ['blad-hoorbaar','Wat is het verschil tussen Op het blad en Hoorbaar?','op het blad hoorbaar verschil zien horen schakelaar',['[[!Op het blad]] De noten van deze partij staan in de muziek die u leest.','[[!Hoorbaar]] De app speelt deze partij mee bij Pianorol.'],'Zet een partij alleen op <b>Hoorbaar</b> als u de begeleiding wilt horen zonder die te lezen.',['partijen','geluid']],
+ ['handen','Hoe wijzig ik de verdeling tussen linker- en rechterhand?','hand links rechts verdelen splitsen linkerhand rechterhand stok',['Open [[Instellingen]] en daarna [[Muziekpartijen aanpassen]].','Kies onder de partij <b>Rechterhand</b> of <b>Linkerhand</b>.','Zit alles in één partij? Kies dan <b>Splitsen op toonhoogte</b>.'],'',['splitspunt','noot-hand']],
+ ['splitspunt','Waar splitst de app de linker- en rechterhand?','splitspunt splitsen toonhoogte centrale c grens handen',['Kies eerst bij de partij voor <b>Splitsen op toonhoogte</b>.','Open [[Uitgebreide instellingen]].','Kies bij <b>Bij splitsen: rechts vanaf deze toon</b> de laagste toon voor de rechterhand.'],'Dit is nuttig als de rechterhand vaak onder de centrale C speelt, of de linkerhand juist erboven.',['handen','noot-hand']],
+ ['noot-hand','Hoe verplaats ik een afzonderlijke noot naar de andere hand?','noot wisselen andere hand verplaatsen aantikken stok',['Open [[Instellingen]] en daarna [[Uitgebreide instellingen]].','Zet deze schakelaar aan:<br>[[!Noten van hand wisselen door erop te tikken]]','Tik op [[Klaar]] en tik op de noot. De stok wijst nu naar de andere kant.','Zet de schakelaar daarna weer uit.'],'Nog een keer tikken zet de noot terug.',['noot-herstel','handen']],
+ ['noot-herstel','Hoe herstel ik gewijzigde noten?','herstellen terugzetten ongedaan noten origineel fout',['Open [[Instellingen]] en daarna [[Uitgebreide instellingen]].','Tik op [[Gewisselde noten terugzetten]].'],'Het muziekbestand zelf verandert nooit. U kunt dus altijd terug.',['noot-hand']],
+ ['maatindeling','Hoe pas ik de maatindeling aan?','maat maatstreep maatnummer verschoven tellen verkeerd klopt niet',['Open [[Instellingen]] en daarna [[Uitgebreide instellingen]].','Staan alle maatstrepen verschoven? Vul dan het aantal tellen in bij <b>Opmaat</b>.','Begint het stuk met lege maten? Kies dan bij <b>Lege maten aan het begin</b> of u die wilt zien.'],'De maatsoort komt uit het muziekbestand en kunt u niet wijzigen.',['opmaat','lege-maten']],
+ ['uitgebreid','Wat betekenen de uitgebreide instellingen?','uitgebreid geavanceerd techniek instellingen betekenis',['<b>Geluid en weergave:</b> welke hand u hoort, het volume en het volgende blad.','<b>Verdeling over de handen:</b> welke noten links of rechts staan.','<b>Ritme:</b> hoe de app de noten, rusten en maten tekent.'],'Meestal hoeft u hier niets te veranderen. De app kiest zelf passende waarden.',['raster','stoptekens','opmaat','lege-maten','splitspunt','vooruit']],
+ ['raster','Wat doet Noten afronden op?','raster ritme afronden achtsten zestienden triolen kwantiseren onregelmatig ingespeeld',['De app zet noten die net te vroeg of te laat zijn gespeeld netjes op de tel.','Open [[Uitgebreide instellingen]] en kijk bij <b>Ritme</b>.','<b>Automatisch</b> is meestal goed. Ziet het ritme er rommelig uit, kies dan bijvoorbeeld <b>Achtsten</b>.','Heeft het stuk triolen? Kies dan <b>Achtste triolen</b> of <b>Zestienden en triolen</b>.'],'Dit is vooral nuttig bij stukken die met de hand zijn ingespeeld.',['stoptekens','opmaat']],
+ ['stoptekens','Wat doet Stopteken bij een rust vanaf?','stopteken rust loslaten v teken ritme',['Een stopteken laat zien dat u een toon loslaat en dat er een rust volgt.','Open [[Uitgebreide instellingen]] en kijk bij <b>Ritme</b>.','Kies vanaf welke rust u een stopteken wilt zien, of kies <b>Geen stoptekens</b>.'],'Staan er te veel tekens op het blad? Kies dan <b>Een kwart</b>.',['raster','uitgebreid']],
+ ['opmaat','Wat doet Opmaat?','opmaat tellen begin maatstreep verschoven',['Een opmaat is een onvolledige maat aan het begin van een stuk.','Open [[Uitgebreide instellingen]] en kijk bij <b>Ritme</b>.','Vul bij <b>Opmaat</b> in hoeveel tellen er vóór de eerste hele maat komen. Vul 0 in als er geen opmaat is.'],'Dit is nuttig als de zware tel steeds op de verkeerde plek in de maat staat.',['maatindeling','lege-maten']],
+ ['lege-maten','Wat doet Lege maten aan het begin?','lege maten begin stilte weglaten tonen maatnummer',['Sommige bestanden beginnen met een paar maten stilte.','Open [[Uitgebreide instellingen]] en kijk bij <b>Ritme</b>.','Kies <b>Weglaten</b> om direct bij de eerste noot te beginnen, of <b>Tonen</b> om alle maten te zien.'],'Kies <b>Tonen</b> als u de maten wilt vergelijken met andere bladmuziek.',['maatindeling','opmaat']],
+ ['onthouden','Welke instellingen worden automatisch onthouden?','bewaren onthouden opslaan automatisch instellingen voorkeur',['<b>Per muziekstuk:</b> de plek, het tempo, het geluid, het aftellen, het herhalen, de partijen, de handen en de titel.','<b>Voor alle stukken:</b> de grootte van de muziek, het aantal bladen, het volume, de microfoon, het opnemen en de laatst gekozen speelwijze.'],'U hoeft niets op te slaan. Alles wordt vanzelf bewaard.',['verder','backup-maken']],
+]],
+['beheren','Mijn muziek beheren',()=>lijntje(STER),[
+ ['vinden','Hoe vind ik een muziekstuk terug?','zoeken terugvinden kwijt lijst opzoeken vinden',['Ga naar <b>Mijn muziek</b>.','Tik in <b>Zoek in mijn muziek</b> en typ een deel van de titel, de artiest of de map.','Vindt u niets? Tik op [[Alles]] boven de lijst en probeer het opnieuw.'],'',['recent','artiest','stuk-kwijt']],
+ ['favoriet','Hoe maak ik een muziekstuk favoriet?','ster favorieten mooi bewaren hartje',['Tik op de ster links van de titel.<br>[[Ster]]','Tik boven de lijst op [[★ Favorieten]] om alleen uw favorieten te zien.'],'Tik nog een keer op de ster om het stuk uit de favorieten te halen.',['map-maken','recent']],
+ ['recent','Hoe vind ik recent gespeelde muziek?','laatst gespeeld recent gisteren geschiedenis vorige keer',['Tik boven de lijst op [[Laatst gespeeld]].','Het stuk dat u het laatst heeft geopend, staat bovenaan.'],'',['vinden','verder']],
+ ['artiest','Hoe vul ik een artiest of componist in?','artiest componist zanger filter naam maker',['Tik op de naam van het stuk en daarna op [[Wijzig]].','Vul de naam in bij <b>Artiest of componist</b> en tik op [[Bewaren]].','Boven de lijst verschijnt de knop [[Artiest]]. Daarmee ziet u alle stukken van één artiest of componist.'],'',['vinden','naam']],
+ ['map-maken','Hoe maak ik een map?','map mapje folder ordenen categorie kerst nieuw',['Tik op de naam van een stuk en daarna op [[Wijzig]].','Vul bij <b>Nieuwe map</b> een naam in, bijvoorbeeld Kerst.','Tik op [[Bewaren]]. De map staat nu als knop boven de lijst.'],'',['map-meer','map-beheer']],
+ ['map-meer','Hoe plaats ik muziek in meerdere mappen?','meerdere mappen folder indelen verplaatsen',['Tik op de naam van het stuk en daarna op [[Wijzig]].','Zet bij <b>Mappen</b> elke map aan waarin het stuk moet staan.<br>[[!Kerst]] [[!Klassiek]] [[~Oefenen]]','Tik op [[Bewaren]].'],'Het stuk zelf staat maar één keer op uw tablet.',['map-maken','map-beheer']],
+ ['map-beheer','Hoe beheer ik mijn mappen?','map hernoemen verwijderen folder mappen beheren',['Tik boven de lijst op [[Mappen beheren]].','Tik op [[Hernoemen]] voor een andere naam.','Tik twee keer op [[Verwijderen]] om een map weg te halen.'],'Verwijdert u een map, dan blijven de muziekstukken gewoon in uw lijst staan.',['map-maken']],
+ ['naam','Hoe verander ik de naam van een muziekstuk?','naam titel hernoemen wijzigen aanpassen',['Tik op de naam van het stuk.','Tik op [[Wijzig]].','Pas de naam aan en tik op [[Bewaren]].'],'Sneller: houd het stuk in de lijst even ingedrukt. De titel boven de muziek past u apart aan.',['titel','artiest']],
+ ['verwijderen','Hoe verwijder ik muziek?','verwijderen wissen weggooien weghalen opruimen',['Tik op de naam van het stuk en daarna op [[Wijzig]].','Tik op [[Uit de lijst halen]].','Tik nogmaals om het te bevestigen.'],'Het stuk blijft nog 30 dagen bewaard. U kunt het in die tijd terughalen.',['terughalen']],
+ ['terughalen','Hoe haal ik verwijderde muziek terug?','terughalen herstellen prullenbak verwijderd ongedaan weg',['Ga naar <b>Mijn muziek</b> en kijk onder de lijst.','Tik op [[Onlangs verwijderd]].','Tik naast het stuk op [[Terugzetten]].'],'Een verwijderd stuk blijft hier 30 dagen staan. Daarna heeft u een backup nodig.',['backup-terug','kwijt']],
+ ['backup-maken','Hoe maak ik een backup?','backup reservekopie kopie veilig opslaan bewaren',['Ga naar <b>Mijn muziek</b> en kijk onder de lijst.','Tik op [[Backup maken]].','Controleer of het bestand in de map <b>Downloads</b> staat.','Bewaar het ook op een andere plek, bijvoorbeeld op een computer.'],'In de backup staan al uw stukken met uw instellingen en mappen. Opnamen en PDF-bestanden horen er niet bij.',['backup-terug','nieuwe-tablet']],
+ ['backup-terug','Hoe zet ik een backup terug?','backup reservekopie terugzetten herstellen terughalen kopie',['Ga naar <b>Mijn muziek</b> en kijk onder de lijst.','Tik op [[Backup terugzetten]].','Kies het bestand waarvan de naam begint met <b>Klavarskribo backup</b>.'],'Stukken die al in uw lijst staan, veranderen niet.',['backup-maken','nieuwe-tablet']],
+ ['nieuwe-tablet','Hoe neem ik mijn muziek mee naar een nieuwe tablet?','nieuwe tablet overzetten verhuizen ander apparaat telefoon',['Tik op de oude tablet op [[Backup maken]].','Zet het bestand over, bijvoorbeeld met e-mail of een USB-stick.','Open de app op de nieuwe tablet en zet hem op het startscherm.','Tik op [[Backup terugzetten]] en kies het bestand.'],'Bewaar de oude tablet tot u heeft gecontroleerd of alles erop staat.',['backup-maken','installeren']],
+]],
+['pdf','PDF en afdrukken',()=>lijntje(IC.pdf),[
+ ['pdf-maken','Hoe maak ik een PDF?','pdf opslaan bewaren bestand papier a4',['Tik in de lijst naast het stuk op [[PDF]].','Controleer de bladen op het scherm.','Tik op [[Opslaan als PDF]].'],'',['pdf-waar','afdrukken','titel']],
+ ['afdrukken','Hoe druk ik muziek af?','printen printer afdrukken papier uitprinten',['Tik in de lijst naast het stuk op [[PDF]].','Tik op [[Afdrukken]].','Kies uw printer en tik op de knop om af te drukken.'],'Ziet u geen printer? Controleer of de printer aanstaat en op hetzelfde wifi-netwerk zit als de tablet.',['pdf-maken','rijen']],
+ ['titel','Hoe verander ik de titel?','titel componist ondertitel boven blad naam',['Tik in de lijst naast het stuk op [[PDF]].','Ga naar [[Titel en bladindeling]].','Vul bij <b>Titel</b> en <b>Componist of ondertitel</b> in wat u boven de muziek wilt zien.'],'De naam in uw lijst verandert hierdoor niet.',['naam','rijen']],
+ ['indeling','Hoe pas ik de bladindeling aan?','bladindeling indeling opmaak ruimte papier',['Tik in de lijst naast het stuk op [[PDF]].','Ga naar [[Titel en bladindeling]].','Kies het aantal rijen en maten. U ziet het resultaat direct.'],'Deze indeling geldt voor de PDF en het papier. Op het scherm vult Bladmuziek altijd het hele scherm.',['rijen','groter']],
+ ['rijen','Hoe pas ik het aantal maten en rijen aan?','rijen maten per rij aantal kolommen meer minder',['Tik in de lijst naast het stuk op [[PDF]] en ga naar [[Titel en bladindeling]].','Kies bij <b>Rijen per blad</b> voor 1, 2 of 3.','Vul bij <b>Maten per rij</b> een getal in. Laat het leeg, dan kiest de app zelf.'],'Minder rijen geeft grotere noten op papier.',['indeling','pdf-maken']],
+ ['pdf-waar','Waar vind ik mijn opgeslagen PDF?','pdf kwijt downloads bestand vinden waar',['Open op de tablet de app <b>Bestanden</b> of <b>Files</b>.','Open de map <b>Downloads</b>.','Zoek de titel van het stuk. De naam eindigt op <b>- Klavarskribo.pdf</b>.'],'',['pdf-maken']],
+]],
+['problemen','Iets werkt niet',()=>lijntje(VRAAG),[
+ ['geen-geluid','Ik hoor geen geluid.','stil geluid niets horen luidspreker bluetooth koptelefoon',['Zet het geluid van de tablet harder met de volumeknoppen.','Kijk of u bij <b>Pianorol</b> bent. Bladmuziek maakt geen geluid.','Kijk of de microfoon uit staat. De app speelt niet als hij luistert.','Open [[Instellingen]] en zet <b>Geluid</b> op Aan.<br>[[Uit|*Aan]]','Controleer of de tablet nog met een koptelefoon of luidspreker is verbonden.'],'Nog steeds stil? Kijk bij <b>Uitgebreide instellingen</b> of het volume niet op nul staat.',['geluid','volume']],
+ ['knoppen-weg','De bedieningsknoppen zijn verdwenen.','knoppen weg verdwenen onzichtbaar menu terug',['Tik één keer op de muziek. De knoppen komen terug.','Tik daarna op de knop die u nodig heeft.'],'De knoppen verdwijnen na een paar seconden, zodat u de muziek goed kunt lezen.',['rol-start']],
+ ['mic-niet','De microfoon werkt niet.','microfoon doet niets kapot toestemming luistert niet',['Tik op [[Microfoon]] en kijk of er [[Luistert]] komt te staan.','Vraagt de tablet om toestemming? Kies <b>Toestaan</b>.','Sluit andere apps die de microfoon gebruiken, zoals een belapp.','Controleer de toestemming bij de instellingen van de tablet.','Sluit de app helemaal en open hem opnieuw.'],'',['mic-toestaan','volgt-niet']],
+ ['volgt-niet','De muziek volgt mij niet goed.','volgt niet verkeerd springt zoekt kwijt microfoon balk',['Tik op de maat waar u speelt. De app zoekt alleen in de buurt van de rode balk.','Zet de tablet dichter bij de piano en zet andere geluiden uit.','Speelt u met één hand? Kies die hand bij [[Instellingen]], onder <b>Microfoon: ik speel</b>.','Zet partijen uit die u niet speelt, bij [[Muziekpartijen aanpassen]].'],'De app vergelijkt uw spel met de noten op het blad. Speelt u een andere versie, dan is volgen moeilijker.',['mic-maat','een-hand','partijen']],
+ ['te-snel','De muziek loopt te snel.','snel tempo langzamer trager bijhouden',['Tik op het scherm als u de knoppen niet ziet.','Tik een paar keer op [[Langzamer]].','Wilt u liever in uw eigen tempo spelen? Tik op [[Bladmuziek]].'],'Met de microfoon past de muziek zich aan uw tempo aan.',['tempo','mic-volgen']],
+ ['verkeerde-maat','De muziek staat op de verkeerde maat.','verkeerde maat plek plaats begin maatnummer klopt niet',['Zet de muziek stil en tik op de maat waar u wilt zijn.','Wilt u vooraan beginnen? Tik op [[Begin]].','Gaat Begin naar een andere maat? Zet <b>Een stukje herhalen</b> uit bij [[Instellingen]].'],'Kloppen de maatnummers of maatstrepen niet? Lees dan hoe u de maatindeling aanpast.',['maatindeling','herhalen']],
+ ['te-veel-noten','Er staan te veel noten op het blad.','veel noten vol druk onspeelbaar partijen orkest',['Open [[Instellingen]] en daarna [[Muziekpartijen aanpassen]].','Tik op [[Luister]] om te horen wat elke partij speelt.','Zet <b>Op het blad</b> uit bij partijen die u niet speelt.<br>[[~Op het blad]]'],'Zijn het er niet te veel, maar staan ze te dicht op elkaar? Maak de noten dan groter.',['partijen','groter']],
+ ['te-klein','De noten zijn te klein.','klein groter vergroten inzoomen lezen slecht zien bril',['Tik op [[Instellingen]].','Tik bij <b>Grootte van de muziek</b> op <b>+</b>.<br>[[&minus;|Normaal|+]]','Kies bij <b>Bladen tegelijk in beeld</b> voor 1.<br>[[*1|2|4]]'],'Houd de tablet ook eens anders. Staand en liggend krijgen elk een eigen indeling.',['groter','meer-bladen']],
+ ['stuk-kwijt','Ik kan een muziekstuk niet vinden.','kwijt stuk weg verdwenen niet gevonden terugvinden',['Tik boven de lijst op [[Alles]].','Maak het zoekveld leeg en typ een deel van de titel.','Kijk onder de lijst bij [[Onlangs verwijderd]].'],'',['vinden','terughalen','kwijt']],
+ ['bestand-niet','Een muziekbestand wordt niet geopend.','bestand fout beschadigd openen lukt niet midi',['Kijk of de naam eindigt op <b>.mid</b>, <b>.midi</b> of <b>.kar</b>. Een PDF, foto of mp3 werkt niet.','Download het bestand opnieuw. Misschien is het niet helemaal binnengekomen.','Zoek een ander bestand van hetzelfde stuk met [[Online muziek zoeken]].'],'Meldt de app dat een bestand beschadigd lijkt? Kies dan liever een ander bestand.',['bestanden','online']],
+ ['zoeken-niet','Ik kan geen nieuwe muziek zoeken.','online zoeken lukt niet internet wifi bitmidi',['Controleer of de tablet internet heeft.','Probeer een korter zoekwoord, bijvoorbeeld alleen de artiest.','Tik op [[Niet gevonden? Zoek op FreeMIDI.org]]. Er opent dan een website.','Werkt het nog niet? Probeer het later opnieuw.'],'Een bestand van die website voegt u daarna toe met <b>Bestand toevoegen</b>.',['online','toevoegen']],
+ ['kwijt','Mijn muziek is verdwenen.','muziek weg verdwenen leeg kwijt lijst alles terug',['Tik boven de lijst op [[Alles]] en maak het zoekveld leeg.','Open de app op dezelfde manier als altijd. Elke browser heeft een eigen lijst.','Kijk onder de lijst bij [[Onlangs verwijderd]].','Is de lijst echt leeg? Tik op [[Backup terugzetten]].'],'Wis geen gegevens van de browser. Uw muziek staat daarin. Maak regelmatig een backup.',['backup-terug','terughalen']],
+ ['installeren','Hoe installeer ik de app op mijn startscherm?','installeren startscherm snelkoppeling pictogram icoon app verwijderd samsung brave chrome',['Open de link van de app in <b>Chrome</b> of <b>Brave</b>.','Tik bij <b>Mijn muziek</b> op [[Installeren]] en bevestig.','Ziet u die knop niet? Open het menu met de drie puntjes van de browser.','Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.'],'Lukt het niet? Controleer of u niet in een andere browser zit, zoals Samsung Internet.',['bijwerken','nieuwe-tablet']],
+ ['bijwerken','Hoe werk ik de app bij?','update bijwerken nieuwe versie vernieuwen versienummer',['Zorg dat de tablet internet heeft.','Ga naar <b>Mijn muziek</b>. Is er een nieuwe versie, dan staat dat boven de lijst.','Tik op [[Vernieuwen]].','Ziet u niets? Tik onder de lijst op [[Controleer op nieuwe versie]].'],'Uw muziek en instellingen blijven bewaard.',['offline','backup-maken']],
+]]];
+// De rondleiding: zes korte stappen met dezelfde knopplaatjes.
+const RONDLEIDING=[
+ ['Welkom bij Klavarskribo','[[Bladmuziek]][[Pianorol]][[PDF]]',['Met deze app leest u muziekbestanden als Klavarskribo.','U speelt van het scherm, speelt mee met de app of drukt de muziek af.','Uw muziek blijft op uw tablet en werkt ook zonder internet.']],
+ ['Nieuwe muziek zoeken en toevoegen','[[Online muziek zoeken]][[Bestand toevoegen]]',['Met <b>Online muziek zoeken</b> zoekt u op titel of artiest. Hiervoor is internet nodig.','Heeft u al een muziekbestand? Kies dan <b>Bestand toevoegen</b>.','Elk stuk blijft daarna in uw lijst staan.']],
+ ['Mijn muziek','[[Ster]][[★ Favorieten]][[Wijzig]]',['Tik naast een stuk direct op <b>Bladmuziek</b>, <b>Pianorol</b> of <b>PDF</b>.','Tik op de ster om een stuk favoriet te maken.','Tik op de naam en daarna op <b>Wijzig</b> voor de naam, de artiest en de mappen.','Zoeken kan op titel, artiest en map.']],
+ ['Bladmuziek en Pianorol','[[Bladmuziek]][[Pianorol]]',['<b>Bladmuziek:</b> u ziet hele bladen en speelt in uw eigen tempo, zonder geluid.','<b>Pianorol:</b> de noten lopen naar een balk toe en de app speelt mee.','Wisselen kan altijd met de knop rechtsboven. U blijft bij dezelfde maat.']],
+ ['De app laten meeluisteren','[[Microfoon]][[Luistert]]',['Tik op <b>Microfoon</b> en daarna op de maat waar u begint.','Speel in uw eigen tempo. De app volgt u en slaat vanzelf om.','Is de app de plek kwijt? Tik dan op de maat waar u speelt.']],
+ ['De muziek naar wens instellen','[[Instellingen]][[&minus;|Normaal|+]]',['Tik tijdens het spelen rechtsboven op <b>Instellingen</b>.','Daar kiest u de grootte, het tempo, het geluid en de partijen.','De app onthoudt uw keuzes. U hoeft niets op te slaan.','Bij <b>?</b> leest u meteen wat een instelling doet.']]];
+// Gewone woorden die niet in de app staan, met de woorden waar de uitleg ze wel voor gebruikt.
+const ANDERS={groter:'grootte',vergroten:'grootte',inzoomen:'grootte',zoomen:'grootte',harder:'volume geluid',zachter:'volume geluid',trager:'tempo',sneller:'tempo',snelheid:'tempo',bladeren:'omslaan',pagina:'omslaan',bladzijde:'omslaan',kwijt:'terugvinden verdwenen',verdwenen:'terugvinden kwijt',terugvinden:'kwijt',
+ luisteren:'microfoon',meeluisteren:'microfoon',volgen:'microfoon',opslaan:'pdf opname backup',bewaren:'pdf opname backup',herstellen:'terughalen backup',terughalen:'backup',prullenbak:'verwijderd',reservekopie:'backup',printen:'afdrukken',printer:'afdrukken',mapje:'map',folder:'map',herhalen:'gedeelte',oefenen:'gedeelte herhalen',opnieuw:'herhalen begin',downloaden:'online',liedje:'muziek online',wissen:'verwijderen',weggooien:'verwijderen',update:'bijwerken',wifi:'internet',stil:'geluid'};
+const plat=t=>t.replace(/<[^>]+>|\[\[|\]\]|&\w+;/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const VRAGEN=new Map(); for(const [cat,naam,,l] of HULP) for(const [id,v,z,s,tip,zie] of l) VRAGEN.set(id,{id,cat,naam,v,s,tip,zie,zoek:[plat(v),plat(z),plat(naam),plat(s.join(' ')+' '+tip)].map(t=>' '+t.replace(/[^a-z0-9]+/g,' ')+' ')});
+const KLEIN=new Set('hoe ik de het een is mijn wat wil kan naar met op in van voor en te er ga kun doe doet wordt worden'.split(' '));
+function zoekHulp(q){
+  let w=plat(q).split(/[^a-z0-9]+/).filter(Boolean); const g=w.filter(x=>!KLEIN.has(x)); if(g.length) w=g; if(!w.length) return [];
+  const punt=(o,x,f)=>{let p=0;[[14,8],[9,6],[4,3],[3,2]].forEach(([a,b],i)=>{const t=o.zoek[i];p=Math.max(p,t.includes(' '+x+' ')?a+1:t.includes(' '+x)?a:x.length>2&&t.includes(x)?b:0)});return p*f};
+  const l=[...VRAGEN.values()].map(o=>{let som=0,raak=0;for(const x of w){
+    let p=punt(o,x,1); if(x.length>2) for(const k in ANDERS) if(k.startsWith(x)||x.length>4&&x.startsWith(k)) for(const y of ANDERS[k].split(' ')) p=Math.max(p,punt(o,y,.6));
+    if(p)raak++; som+=p} return {o,som,raak}}).filter(x=>x.raak);
+  const meest=Math.max(0,...l.map(x=>x.raak)), top=Math.max(0,...l.filter(x=>x.raak===meest).map(x=>x.som));
+  return l.filter(x=>x.raak===meest&&x.som>=top*.3).sort((a,b)=>b.som-a.som).slice(0,14).map(x=>x.o);
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('.hulpopen'); if(!b) return;
-  stopLuister(); if(loop.aan) stopSpelen();
-  if(b.dataset.stap) toonGids(0,true); else toonGids(-1,false);
-  if(!$('gids').open) $('gids').showModal(); $('gk').focus({preventScroll:true});
+const knop=t=>{const [i,k='']=KNOP[t]||[];return `<span class="kn ${k}">${i?i():''}${t}</span>`};
+const metKnoppen=t=>t.replace(/\[\[(.+?)\]\]/g,(_,x)=>{
+  if(x.includes('|')) return `<span class="kb${x[0]==='&'?' st':''}">${x.split('|').map(y=>y[0]==='*'?`<b>${y.slice(1)}</b>`:`<span>${y}</span>`).join('')}</span>`;
+  return x[0]==='!'||x[0]==='~'?`<span class="ks${x[0]==='!'?' aan':''}"><i></i>${x.slice(1)}</span>`:x==='Ster'?`<span class="kn">${lijntje(STER)}</span>`:knop(x)});
+const rijtje=(l,cat)=>l.map(o=>`<button class="hv" data-vraag="${o.id}"><span>${o.v}${cat?`<small>${o.naam}</small>`:''}</span></button>`).join('');
+// Waar zij is in de hulp, en langs welke weg. w: 'lijst', 'vraag' of 'ronde'.
+const gids={p:{w:'lijst'},terug:[],cat:'',q:''};
+function toonGids(p,y=0){
+  gids.p=p; const o=p.w==='vraag'&&VRAGEN.get(p.id), r=p.w==='ronde'&&RONDLEIDING[p.n], g=$('gInhoud'), v=gids.terug[gids.terug.length-1];
+  $('gids').dataset.w=p.w; $('gk').textContent=o?o.v:r?r[0]:'Hulp en uitleg';
+  $('gBoven').hidden=p.w!=='lijst'; $('gVoet').hidden=!r; $('gTerug').hidden=p.w==='lijst';
+  $('gTerug').lastChild.data=v&&v.w==='vraag'?'Vorige uitleg':!r&&gids.q?'Zoekresultaten':'Alle onderwerpen';
+  if(o) g.innerHTML=`<ol>${o.s.map(x=>`<li>${metKnoppen(x)}</li>`).join('')}</ol>${o.tip?`<div class="tip"><b>Tip</b>${metKnoppen(o.tip)}</div>`:''}${o.zie.length?`<h3>Zie ook</h3>${rijtje(o.zie.map(x=>VRAGEN.get(x)))}`:''}`;
+  else if(r){
+    g.innerHTML=`<div class="prent" aria-hidden="true">${metKnoppen(r[1])}</div><ul>${r[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    $('gStap').innerHTML=`Stap ${p.n+1} van ${RONDLEIDING.length}<span aria-hidden="true">${RONDLEIDING.map((_,i)=>`<i${i===p.n?' class="nu"':''}></i>`).join('')}</span>`;
+    $('gVorige').style.visibility=p.n?'':'hidden'; $('gVerder').textContent=p.n===RONDLEIDING.length-1?'Klaar':'Volgende';
+  }else toonHulpLijst();
+  g.scrollTop=y;
+}
+function toonHulpLijst(){
+  const g=$('gInhoud'), z=gids.q.trim(); $('gWis').hidden=!gids.q; if($('gZoek').value!==gids.q) $('gZoek').value=gids.q;
+  if(z){const l=zoekHulp(z); g.innerHTML=`<div role="status" class="alleen-lezer">${l.length} gevonden</div>`+(rijtje(l,true)||'<p>Geen uitleg gevonden. Probeer een ander woord.</p><button class="licht" data-alles="1">Alle onderwerpen</button>'); return}
+  g.innerHTML=HULP.map(([c,n,i,l])=>`<section class="hc"><button class="hk" data-cat="${c}" aria-expanded="${c===gids.cat}" aria-controls="hc-${c}">${i()}<span>${n}</span></button><div id="hc-${c}"${c===gids.cat?'':' hidden'}>${rijtje(l.map(x=>VRAGEN.get(x[0])))}</div></section>`).join('')
+    +`<div class="hversie"><b>Versie ${VERSIE}</b><span role="status"></span><button class="licht" data-versie="1"></button></div>`; toonVersie();
+}
+const naarGids=p=>{gids.terug.push({...gids.p,y:$('gInhoud').scrollTop});toonGids(p);$('gk').focus({preventScroll:true})};
+function gidsTerug(){
+  const van=gids.p, v=gids.terug.pop()||{w:'lijst'}; toonGids(v,v.y);
+  const b=van.w==='vraag'&&$('gInhoud').querySelector(`[data-vraag="${van.id}"]`); (b||$('gk')).focus({preventScroll:true});
+}
+function klapCategorie(b){
+  const g=$('gInhoud'), y=b.getBoundingClientRect().top; gids.cat=gids.cat===b.dataset.cat?'':b.dataset.cat;
+  for(const k of g.querySelectorAll('.hk')){const aan=k.dataset.cat===gids.cat;k.setAttribute('aria-expanded',aan);k.nextElementSibling.hidden=!aan}
+  g.scrollTop+=b.getBoundingClientRect().top-y; if(!gids.cat) return; // de aangetikte balk blijft op zijn plek
+  const r=g.getBoundingClientRect(), over=b.parentNode.getBoundingClientRect().bottom-r.bottom+6, ruim=b.getBoundingClientRect().top-r.top;
+  if(over>0) g.scrollBy({top:Math.min(over,ruim),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+// Hulp legt alles stil, maar verandert geen instelling en geen plek in de muziek. Na sluiten begint er niets vanzelf.
+function openHulp(p){
+  stopLuister(); if(loop.aan) stopSpelen(); if(mic.aan) micStop(); opnameStil();
+  gids.terug=[]; gids.q=''; gids.cat=p.w==='vraag'?VRAGEN.get(p.id).cat:''; if(!$('gids').open) $('gids').showModal(); toonGids(p); $('gk').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.hulpopen,.vraag');if(b)openHulp(b.dataset.hulp?{w:'vraag',id:b.dataset.hulp}:b.dataset.stap?{w:'ronde',n:0}:{w:'lijst'})});
+$('gInhoud').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.cat) klapCategorie(b); else if(d.vraag) naarGids({w:'vraag',id:d.vraag}); else if(d.alles) $('gWis').click(); else if(d.versie) $(nieuweVersie?'vernieuw':'controleer').click();
 });
-$('gInhoud').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.versie){$(nieuweVersie?'vernieuw':'controleer').click();return}if(b.dataset.stap)toonGids(0,true);else if(b.dataset.ond)toonGids(+b.dataset.ond,false)});
+$('gZoek').addEventListener('input',()=>{gids.q=$('gZoek').value;toonGids({w:'lijst'})});
+$('gZoek').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()}); // toetsenbord weg, resultaten in beeld
+$('gWis').addEventListener('click',()=>{gids.q='';toonGids({w:'lijst'});$('gk').focus({preventScroll:true})});
+$('gRonde').addEventListener('click',()=>naarGids({w:'ronde',n:0}));
 $('gSluit').addEventListener('click',()=>$('gids').close());
-$('gTerug').addEventListener('click',()=>gidsRonde&&gidsNr>0?toonGids(gidsNr-1,true):toonGids(-1,false));
-$('gVerder').addEventListener('click',()=>gidsNr<RONDE-1?toonGids(gidsNr+1,true):$('gids').close());
+$('gTerug').addEventListener('click',gidsTerug);
+const ronde=d=>{const n=gids.p.n+d;if(n>=RONDLEIDING.length)$('gids').close();else if(n>=0){toonGids({w:'ronde',n});$('gk').focus({preventScroll:true})}};
+$('gVorige').addEventListener('click',()=>ronde(-1)); $('gVerder').addEventListener('click',()=>ronde(1));
+// De terugknop van Android gaat eerst een stap terug in de hulp en sluit pas daarna.
+$('gids').addEventListener('cancel',e=>{
+  if(e.target!==$('gids')||!e.cancelable||gids.p.w==='lijst'&&!gids.q) return; e.preventDefault();
+  if(gids.p.w==='lijst') $('gWis').click(); else if(gids.p.n) ronde(-1); else gidsTerug();
+});
 addEventListener('popstate',()=>{
   for(const d of document.querySelectorAll('dialog[open]')) d.close('');
   if(inTheater()){sluitTheater();if(document.body.classList.contains('lijst')){bewaarInst();toonLijst()}}
@@ -1933,7 +2102,7 @@ $('wijze').addEventListener('click',()=>zetWijze(wijze==='zelf'?'mee':'zelf'));
 $('vorige').addEventListener('click',()=>blader(-1));
 $('volgende').addEventListener('click',()=>blader(1));
 // Volledig scherm verlaten met Esc of de terugknop sluit ook het theater.
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)uitTheater()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('gids').open)uitTheater()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&inTheater())wakker()});
 // Bij draaien eerst even wachten tot de nieuwe maat vaststaat; bladen opnieuw indelen kost rekentijd.
 let maatKlok=0; addEventListener('resize',()=>{if(!stuk)return;clearTimeout(maatKlok);if(scherm())maatKlok=setTimeout(toonWeergave,120);else toonWeergave()});
@@ -2012,6 +2181,7 @@ $('volume').addEventListener('input',()=>{schrijf('volume',$('volume').value);if
 $('geluid').addEventListener('change',()=>{herplan();toonSimpel()});
 $('vooruit').addEventListener('change',()=>{loop.beeld='';toonWeergave()});
 addEventListener('keydown',e=>{
+  if($('gids').open) return;
   if(e.code==='Escape'&&inTheater()){if(document.body.classList.contains('paneel'))paneel(false);else uitTheater()}
   const kant={ArrowRight:1,ArrowDown:1,PageDown:1,Space:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.code];
   if(zelf()){if(kant&&!e.target.closest('aside')&&!(e.code==='Space'&&e.target.closest('button'))){e.preventDefault();blader(kant)}return}
